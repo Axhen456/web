@@ -32,12 +32,10 @@
       <p class="text-xs text-slate-400">Fleet Operations & Portal Access</p>
     </div>
 
-    {% if error %}
-    <div class="bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-4 py-3 rounded-xl flex items-center gap-2">
-      <i class="fa-solid fa-circle-exclamation text-sm"></i>
-      <span>{{ error }}</span>
-    </div>
-    {% endif %}
+    <div id="loginErrorBox" class="hidden bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-4 py-3 rounded-xl items-center gap-2">
+  <i class="fa-solid fa-circle-exclamation text-sm"></i>
+  <span id="loginErrorText"></span>
+</div>
 
     <form action="/login" method="POST" class="space-y-4">
       <div>
