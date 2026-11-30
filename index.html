@@ -113,7 +113,7 @@ input[type=number] {
           <i class="fa-solid fa-plus-circle text-sm"></i>
           <span>Add New Vehicle</span>
         </button>
-        <a href="/logout" onclick="localStorage.removeItem('crp_active_user'); localStorage.removeItem('crpLoggedUser'); localStorage.removeItem('crp_active_role'); localStorage.removeItem('crpUserRole');" title="Logout" class="p-2 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
+        <a href="javascript:void(0)" onclick="handleGitHubLogout()" title="Logout" class="p-2 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
           <i class="fa-solid fa-right-from-bracket text-sm"></i>
         </a>
       </div>
@@ -5964,7 +5964,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('storage', syncIdentity);
 })();
+function handleGitHubLogout() {
+  localStorage.removeItem('crp_active_user');
+  localStorage.removeItem('crpLoggedUser');
+  localStorage.removeItem('crp_active_role');
+  localStorage.removeItem('crpUserRole');
+  sessionStorage.clear();
 
+  if (window.location.hostname.endsWith('github.io')) {
+    window.location.href = './login.html';
+  } else {
+    window.location.href = '/logout';
+  }
+}
 </script>
   <!-- Daily Tariffs Update Modal -->
 <div id="tariffModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
