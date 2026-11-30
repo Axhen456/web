@@ -72,7 +72,8 @@
   </div>
 
 <script>
-  document.querySelector('form[action="/login"]')?.addEventListener('submit', function() {
+  const loginForm = document.querySelector('form[action="/login"]');
+  loginForm?.addEventListener('submit', function(e) {
     const u = this.querySelector('input[name="username"]')?.value?.trim();
     if (u) {
       const role = (u.toLowerCase() === 'admin' || u.toLowerCase() === 'ashen') ? 'Admin' : 'User';
@@ -80,6 +81,10 @@
       localStorage.setItem('crpLoggedUser', u);
       localStorage.setItem('crp_active_role', role);
       localStorage.setItem('crpUserRole', role);
+    }
+    if (window.location.hostname.endsWith('github.io')) {
+      e.preventDefault();
+      window.location.href = './index.html';
     }
   });
 </script>
