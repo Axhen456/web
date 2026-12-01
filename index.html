@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CRP System Pro - Enterprise Fleet Operating System</title>
+  <title>SwiftDrive Systems Pro - Enterprise Fleet Operating System</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -113,9 +113,9 @@ input[type=number] {
           <i class="fa-solid fa-plus-circle text-sm"></i>
           <span>Add New Vehicle</span>
         </button>
-        <a href="javascript:void(0)" onclick="handleGitHubLogout()" title="Logout" class="p-2 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
+        <button type="button" onclick="window.handleAppLogout()" title="Logout" class="p-2 rounded-xl bg-slate-800/80 hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-slate-700/60 transition">
           <i class="fa-solid fa-right-from-bracket text-sm"></i>
-        </a>
+        </button>
       </div>
     </div>
 
@@ -5836,6 +5836,22 @@ document.addEventListener('DOMContentLoaded', () => {
 // FINAL UNIFIED USER IDENTITY & GITHUB PAGES / STANDALONE STABILITY ENGINE
 // ============================================================================
 (function() {
+  function isStaticHosted() {
+    return window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:';
+  }
+
+  window.handleAppLogout = function() {
+    ['crp_active_user', 'crpLoggedUser', 'crp_active_role', 'crpUserRole', 'currentUser', 'current_user', 'loggedInUser', 'username'].forEach(k => {
+      try { localStorage.removeItem(k); } catch (_) {}
+      try { sessionStorage.removeItem(k); } catch (_) {}
+    });
+    if (isStaticHosted()) {
+      window.location.href = './login.html';
+    } else {
+      window.location.href = '/logout';
+    }
+  };
+
   function sanitizeUserName(raw) {
     if (!raw || typeof raw !== 'string') return '';
     let cleaned = raw.replace(/\b(user|operator|pro)\b/gi, ' ')
@@ -5893,8 +5909,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const storedRole = urlRole || localStorage.getItem('crp_active_role') || localStorage.getItem('crpUserRole') || '';
-    const finalUser = foundUser || 'Ashen';
-    const finalRole = inferRole(finalUser, storedRole);
+    const finalUser = foundUser || (isStaticHosted() ? '' : 'Ashen');
+    const finalRole = inferRole(finalUser || 'Ashen', storedRole);
 
     return { user: finalUser, role: finalRole };
   }
@@ -5945,9 +5961,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function syncIdentity() {
     const resolved = resolveActiveIdentity();
-    renderIdentityUI(resolved.user, resolved.role);
+    if (isStaticHosted() && !resolved.user) {
+      window.location.href = './login.html';
+      return;
+    }
+    renderIdentityUI(resolved.user || 'Ashen', resolved.role);
     try {
       const res = await fetch('/api/session', { cache: 'no-store' });
+      if (res.status === 401 && !isStaticHosted()) {
+        window.location.href = '/login';
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         const apiUser = sanitizeUserName(data.current_user || data.username || data.user || '');
@@ -5964,19 +5988,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('storage', syncIdentity);
 })();
-function handleGitHubLogout() {
-  localStorage.removeItem('crp_active_user');
-  localStorage.removeItem('crpLoggedUser');
-  localStorage.removeItem('crp_active_role');
-  localStorage.removeItem('crpUserRole');
-  sessionStorage.clear();
 
-  if (window.location.hostname.endsWith('github.io')) {
-    window.location.href = './login.html';
-  } else {
-    window.location.href = '/logout';
-  }
-}
 </script>
   <!-- Daily Tariffs Update Modal -->
 <div id="tariffModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -6003,4 +6015,3 @@ function handleGitHubLogout() {
 </div>
 </body>
 </html>
-
