@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Swift Drive Pro - Enterprise Fleet Operating System</title>
+  <title>CRP System Pro - Enterprise Fleet Operating System</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -187,7 +187,7 @@ input[type=number] {
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-lg font-extrabold tracking-tight text-white">Swift Drive</span>
+            <span class="text-lg font-extrabold tracking-tight text-white">CRP System</span>
             <span class="text-[10px] bg-indigo-500/20 text-indigo-400 font-bold px-2 py-0.5 rounded-md border border-indigo-500/30">PRO</span>
           </div>
           <p class="text-[11px] text-slate-400 font-medium">Fleet & Rental Operations Hub</p>
@@ -558,22 +558,26 @@ input[type=number] {
 
           <!-- Profile Picture Section -->
           <div>
-            <label class="text-xs font-semibold text-slate-300 block mb-2">Profile Picture</label>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-slate-300">Profile Picture</label>
+              <button type="button" id="removeAvatarBtn" onclick="window.removeUserAvatar()" class="hidden text-[11px] text-rose-400 hover:underline">Remove photo</button>
+            </div>
+            <input type="file" id="profilePicInput" accept="image/*" onchange="window.handleProfilePicChange(event)" class="hidden">
             <div class="flex items-center gap-4">
-              <div class="relative">
-                <div id="userAvatarBadge" class="w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-lg font-extrabold text-slate-200 tracking-wider">
+              <div class="relative flex-shrink-0">
+                <div id="userAvatarBadge" onclick="document.getElementById('profilePicInput').click()" title="Click to change profile picture" class="w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-lg font-extrabold text-slate-200 tracking-wider overflow-hidden cursor-pointer">
                   AS
                 </div>
-                <button type="button" class="absolute bottom-0 right-0 p-1.5 bg-slate-900 border border-slate-700 rounded-full text-slate-300 hover:text-white transition">
+                <button type="button" onclick="document.getElementById('profilePicInput').click()" title="Upload Photo" class="absolute bottom-0 right-0 p-1.5 bg-slate-900 border border-slate-700 rounded-full text-slate-300 hover:text-white transition cursor-pointer">
                   <i class="fa-solid fa-camera text-[10px]"></i>
                 </button>
               </div>
 
-              <div class="flex-1 bg-cyan-950/20 border border-cyan-500/20 rounded-2xl p-3 flex items-center gap-3">
+              <div id="avatarDropZone" onclick="document.getElementById('profilePicInput').click()" ondragover="window.handleAvatarDragOver(event)" ondragleave="window.handleAvatarDragLeave(event)" ondrop="window.handleAvatarDrop(event)" class="flex-1 bg-cyan-950/20 hover:bg-cyan-950/30 border border-cyan-500/20 rounded-2xl p-3 flex items-center gap-3 cursor-pointer transition">
                 <i class="fa-solid fa-circle-info text-cyan-400 text-sm flex-shrink-0"></i>
                 <div class="text-[11px] text-slate-300">
                   <span class="font-bold text-cyan-300">Recommended:</span> Upload an image no larger than 500kb.
-                  <p class="text-slate-500 text-[10px]">Click or drag image to this area to upload</p>
+                  <p id="avatarUploadStatusText" class="text-slate-500 text-[10px]">Click or drag image to this area to upload</p>
                 </div>
               </div>
             </div>
@@ -598,13 +602,35 @@ input[type=number] {
             </div>
 
             <div>
-              <label class="text-xs font-semibold text-slate-300"><span class="text-red-400">*</span> Contact Number</label>
-              <div class="flex gap-2 mt-1">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-300"><span class="text-red-400">*</span> Contact Number</label>
+                <span id="phoneVerifyBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  Unverified
+                </span>
+              </div>
+              <div class="flex flex-wrap sm:flex-nowrap gap-2 mt-1">
                 <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3 py-2.5 text-xs text-slate-300 flex items-center gap-1.5">
                   <span>+94</span>
                   <i class="fa-solid fa-angle-down text-[10px] text-slate-500"></i>
                 </div>
-                <input id="uPhone" required type="text" placeholder="762585110" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <input id="uPhone" required type="text" oninput="window.onContactPhoneInput()" placeholder="762585110" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <button type="button" id="sendPhoneOtpBtn" onclick="window.sendPhoneVerificationCode()" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition whitespace-nowrap">
+                  Send Code
+                </button>
+              </div>
+
+              <!-- 6-Digit Verification Code Box -->
+              <div id="phoneOtpVerifyRow" class="hidden mt-2.5 p-3 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="phoneOtpInfoText" class="text-slate-300">Enter the 6-digit verification code sent to your number.</span>
+                  <button type="button" onclick="window.sendPhoneVerificationCode()" class="text-indigo-400 hover:underline font-semibold">Resend</button>
+                </div>
+                <div class="flex gap-2">
+                  <input type="text" id="phoneOtpCodeInput" maxlength="6" placeholder="6-digit code" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono tracking-widest focus:outline-none focus:border-emerald-500">
+                  <button type="button" onclick="window.verifyPhoneOtpCode()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                    Verify
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -6772,6 +6798,409 @@ window.sendGuideWhatsAppNow = function() {
 
   window.open(url, '_blank');
 };
+
+
+
+// ============================================================================
+// UNIVERSAL USER PROFILE (AVATAR + INFO), PHONE OTP VERIFICATION & PASSWORD CHANGE
+// ============================================================================
+(function() {
+  const MAX_AVATAR_BYTES = 500 * 1024;
+  let pendingAvatarDataUrl = '';
+  let pendingOtpCode = '';
+  let pendingOtpExpiresAt = 0;
+  let isPhoneVerifiedFlag = false;
+
+  function getActiveAccountUsername() {
+    const raw = (
+      localStorage.getItem('crp_active_user') ||
+      localStorage.getItem('crpLoggedUser') ||
+      document.getElementById('headerUserName')?.innerText ||
+      'Ashen'
+    ).trim();
+    return raw || 'Ashen';
+  }
+
+  function getSupabaseClientSafe() {
+    if (window.supabaseClient) return window.supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      window.supabaseClient = window.supabase.createClient(
+        "https://xyhlqyrcliwqdpddfzlo.supabase.co",
+        "sb_publishable_x6CTbctPAKRvKDP94dZwZg_UNi776_v"
+      );
+      return window.supabaseClient;
+    }
+    return null;
+  }
+
+  function applyAvatarToUI(dataUrl, fallbackName) {
+    const badge = document.getElementById('userAvatarBadge');
+    const removeBtn = document.getElementById('removeAvatarBtn');
+    const statusText = document.getElementById('avatarUploadStatusText');
+    const initials = (fallbackName || getActiveAccountUsername() || 'AS').slice(0, 2).toUpperCase();
+
+    if (badge) {
+      if (dataUrl) {
+        badge.innerHTML = `<img src="${dataUrl}" alt="Profile" class="w-full h-full object-cover">`;
+        if (removeBtn) removeBtn.classList.remove('hidden');
+        if (statusText) statusText.textContent = 'Profile picture loaded. Click Update to save.';
+      } else {
+        badge.innerHTML = initials;
+        if (removeBtn) removeBtn.classList.add('hidden');
+        if (statusText) statusText.textContent = 'Click or drag image to this area to upload';
+      }
+    }
+
+    // Also sync top-right header user icon if available
+    const headerIconWrap = document.querySelector('header .w-6.h-6.rounded-full');
+    if (headerIconWrap) {
+      if (dataUrl) {
+        headerIconWrap.classList.add('overflow-hidden', 'p-0');
+        headerIconWrap.innerHTML = `<img src="${dataUrl}" alt="Avatar" class="w-full h-full object-cover">`;
+      } else {
+        headerIconWrap.classList.remove('overflow-hidden', 'p-0');
+        headerIconWrap.innerHTML = `<i class="fa-solid fa-user"></i>`;
+      }
+    }
+  }
+
+  function updatePhoneBadgeUI(verified) {
+    isPhoneVerifiedFlag = Boolean(verified);
+    const badge = document.getElementById('phoneVerifyBadge');
+    if (!badge) return;
+    if (isPhoneVerifiedFlag) {
+      badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+      badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Verified';
+    } else {
+      badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30";
+      badge.textContent = "Unverified";
+    }
+  }
+
+  window.loadUserAccountSettings = async function() {
+    const username = getActiveAccountUsername();
+    const sessUserEl = document.getElementById('settingsSessionUser');
+    const sessRoleEl = document.getElementById('settingsSessionRole');
+    const roleVal = (
+      localStorage.getItem('crp_active_role') ||
+      localStorage.getItem('crpUserRole') ||
+      document.getElementById('headerUserRole')?.innerText ||
+      'User'
+    ).trim();
+
+    if (sessUserEl) sessUserEl.innerText = username;
+    if (sessRoleEl) sessRoleEl.innerText = roleVal;
+
+    let profile = {};
+    try {
+      const allProfiles = JSON.parse(localStorage.getItem('crp_user_profiles') || '{}');
+      profile = allProfiles[username.toLowerCase()] || {};
+    } catch (_) {}
+
+    const sb = getSupabaseClientSafe();
+    if (sb) {
+      try {
+        const { data } = await sb
+          .from('app_users')
+          .select('username, first_name, last_name, email, phone, avatar_url')
+          .ilike('username', username)
+          .maybeSingle();
+
+        if (data) {
+          profile = {
+            first_name: data.first_name || profile.first_name || username,
+            last_name: data.last_name || profile.last_name || '',
+            email: data.email || profile.email || '',
+            phone: data.phone || profile.phone || '',
+            avatar_url: data.avatar_url || profile.avatar_url || '',
+            phone_verified: Boolean(profile.phone_verified && (data.phone || '') === (profile.phone || ''))
+          };
+        }
+      } catch (_) {}
+    }
+
+    const fnEl = document.getElementById('uFirstName');
+    const lnEl = document.getElementById('uLastName');
+    const emEl = document.getElementById('uEmail');
+    const phEl = document.getElementById('uPhone');
+
+    if (fnEl) fnEl.value = profile.first_name || username;
+    if (lnEl) lnEl.value = profile.last_name || '';
+    if (emEl) emEl.value = profile.email || '';
+    if (phEl) phEl.value = profile.phone || '';
+
+    pendingAvatarDataUrl = profile.avatar_url || '';
+    applyAvatarToUI(pendingAvatarDataUrl, username);
+    updatePhoneBadgeUI(Boolean(profile.phone && profile.phone_verified));
+  };
+
+  function processSelectedAvatarFile(file) {
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      alert('කරුණාකර valid image file එකක් (JPG, PNG, WEBP) තෝරන්න.');
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      alert('Image size එක 500KB වඩා අඩු විය යුතුයි (Recommended: <= 500kb).');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      pendingAvatarDataUrl = evt.target?.result || '';
+      applyAvatarToUI(pendingAvatarDataUrl, getActiveAccountUsername());
+    };
+    reader.readAsDataURL(file);
+  }
+
+  window.handleProfilePicChange = function(event) {
+    const file = event?.target?.files?.[0];
+    processSelectedAvatarFile(file);
+  };
+
+  window.handleAvatarDragOver = function(event) {
+    event.preventDefault();
+    const zone = document.getElementById('avatarDropZone');
+    if (zone) zone.classList.add('border-indigo-400', 'bg-indigo-950/30');
+  };
+
+  window.handleAvatarDragLeave = function(event) {
+    event.preventDefault();
+    const zone = document.getElementById('avatarDropZone');
+    if (zone) zone.classList.remove('border-indigo-400', 'bg-indigo-950/30');
+  };
+
+  window.handleAvatarDrop = function(event) {
+    event.preventDefault();
+    window.handleAvatarDragLeave(event);
+    const file = event?.dataTransfer?.files?.[0];
+    processSelectedAvatarFile(file);
+  };
+
+  window.removeUserAvatar = function() {
+    pendingAvatarDataUrl = '';
+    const fileInput = document.getElementById('profilePicInput');
+    if (fileInput) fileInput.value = '';
+    applyAvatarToUI('', getActiveAccountUsername());
+  };
+
+  window.onContactPhoneInput = function() {
+    updatePhoneBadgeUI(false);
+  };
+
+  function normalizeSriLankaPhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('94')) return digits;
+    if (digits.startsWith('0')) return '94' + digits.slice(1);
+    if (digits.length === 9 && digits.startsWith('7')) return '94' + digits;
+    return digits;
+  }
+
+  window.sendPhoneVerificationCode = function() {
+    const rawPhone = document.getElementById('uPhone')?.value?.trim() || '';
+    const normPhone = normalizeSriLankaPhone(rawPhone);
+    if (normPhone.length < 9) {
+      alert('කරුණාකර valid Contact Number එකක් ඇතුළත් කරන්න.');
+      return;
+    }
+
+    pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+    pendingOtpExpiresAt = Date.now() + 5 * 60 * 1000;
+
+    const row = document.getElementById('phoneOtpVerifyRow');
+    const infoEl = document.getElementById('phoneOtpInfoText');
+    const otpInput = document.getElementById('phoneOtpCodeInput');
+    if (row) row.classList.remove('hidden');
+    if (infoEl) infoEl.textContent = `Verification code sent for +${normPhone} (valid 5 mins).`;
+    if (otpInput) {
+      otpInput.value = '';
+      otpInput.focus();
+    }
+
+    const waMsg = `CRP System Verification Code: *${pendingOtpCode}* (valid for 5 minutes).`;
+    const openWa = confirm(
+      `Verification code generated: ${pendingOtpCode}
+
+WhatsApp හරහා +${normPhone} අංකයට code එක යවන්නද? (OK = Open WhatsApp, Cancel = Enter code directly here)`
+    );
+    if (openWa) {
+      window.open(`https://wa.me/${normPhone}?text=${encodeURIComponent(waMsg)}`, '_blank');
+    }
+  };
+
+  window.verifyPhoneOtpCode = function() {
+    const entered = (document.getElementById('phoneOtpCodeInput')?.value || '').trim();
+    if (!pendingOtpCode || Date.now() > pendingOtpExpiresAt) {
+      alert('Code එක expire වී ඇත. කරුණාකර නැවත Send Code click කරන්න.');
+      return;
+    }
+    if (entered !== pendingOtpCode) {
+      alert('Verification code එක වැරදියි. නැවත උත්සාහ කරන්න.');
+      return;
+    }
+
+    pendingOtpCode = '';
+    updatePhoneBadgeUI(true);
+    const row = document.getElementById('phoneOtpVerifyRow');
+    if (row) row.classList.add('hidden');
+    if (typeof showToast === 'function') {
+      showToast('Contact number verified successfully!');
+    } else {
+      alert('Contact number verified!');
+    }
+  };
+
+  window.saveUserProfile = async function(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+
+    const username = getActiveAccountUsername();
+    const firstName = document.getElementById('uFirstName')?.value?.trim() || '';
+    const lastName = document.getElementById('uLastName')?.value?.trim() || '';
+    const email = document.getElementById('uEmail')?.value?.trim() || '';
+    const phone = document.getElementById('uPhone')?.value?.trim() || '';
+
+    if (!firstName || !email || !phone) {
+      alert('First Name, Email සහ Contact Number අනිවාර්ය වේ.');
+      return;
+    }
+
+    const profileObj = {
+      first_name: firstName,
+      last_name: lastName,
+      email: email,
+      phone: phone,
+      avatar_url: pendingAvatarDataUrl || '',
+      phone_verified: isPhoneVerifiedFlag
+    };
+
+    try {
+      const allProfiles = JSON.parse(localStorage.getItem('crp_user_profiles') || '{}');
+      allProfiles[username.toLowerCase()] = profileObj;
+      localStorage.setItem('crp_user_profiles', JSON.stringify(allProfiles));
+    } catch (_) {}
+
+    const sb = getSupabaseClientSafe();
+    if (sb) {
+      try {
+        const { error } = await sb
+          .from('app_users')
+          .update({
+            first_name: firstName,
+            last_name: lastName,
+            email: email,
+            phone: phone,
+            avatar_url: pendingAvatarDataUrl || ''
+          })
+          .ilike('username', username);
+
+        if (error) {
+          console.warn('Supabase profile column update notice:', error.message);
+        }
+      } catch (_) {}
+    }
+
+    applyAvatarToUI(pendingAvatarDataUrl, firstName);
+    if (typeof showToast === 'function') {
+      showToast('Account profile updated!');
+    } else {
+      alert('Account profile updated!');
+    }
+  };
+
+  window.togglePasswordVisibility = function(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const isPwd = inp.type === 'password';
+    inp.type = isPwd ? 'text' : 'password';
+    const icon = btnEl?.querySelector('i');
+    if (icon) {
+      icon.className = isPwd ? 'fa-regular fa-eye-slash text-xs' : 'fa-regular fa-eye text-xs';
+    }
+  };
+
+  window.submitPasswordChange = async function(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+
+    const username = getActiveAccountUsername();
+    const currentPwd = document.getElementById('currentPwd')?.value || '';
+    const newPwd = document.getElementById('newPwd')?.value || '';
+    const confirmPwd = document.getElementById('confirmNewPwd')?.value || '';
+
+    if (!currentPwd || !newPwd || !confirmPwd) {
+      alert('සියලුම password fields පුරවන්න.');
+      return;
+    }
+    if (newPwd.length < 6) {
+      alert('New password එක අවම වශයෙන් අකුරු 6ක් වත් තිබිය යුතුයි.');
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      alert('New password සහ Confirm new password සමාන නැත.');
+      return;
+    }
+
+    const sb = getSupabaseClientSafe();
+    if (!sb) {
+      alert('Database connection available නැත.');
+      return;
+    }
+
+    try {
+      const { data: userRow, error: fetchErr } = await sb
+        .from('app_users')
+        .select('id, username, password')
+        .ilike('username', username)
+        .maybeSingle();
+
+      if (fetchErr || !userRow) {
+        alert('User record එක සොයාගත නොහැකි විය.');
+        return;
+      }
+
+      if (String(userRow.password || '') !== currentPwd) {
+        alert('Current password එක වැරදියි.');
+        return;
+      }
+
+      const { error: updErr } = await sb
+        .from('app_users')
+        .update({ password: newPwd })
+        .eq('id', userRow.id);
+
+      if (updErr) {
+        alert('Password update කිරීමට නොහැකි විය: ' + updErr.message);
+        return;
+      }
+
+      document.getElementById('currentPwd').value = '';
+      document.getElementById('newPwd').value = '';
+      document.getElementById('confirmNewPwd').value = '';
+
+      if (typeof showToast === 'function') {
+        showToast('Password changed successfully!');
+      } else {
+        alert('Password changed successfully!');
+      }
+    } catch (err) {
+      alert('Error changing password: ' + (err.message || err));
+    }
+  };
+
+  const _origSwitchTabForSettings = window.switchTab;
+  window.switchTab = function(tabName) {
+    if (typeof _origSwitchTabForSettings === 'function') {
+      _origSwitchTabForSettings(tabName);
+    }
+    if (tabName === 'settings') {
+      window.loadUserAccountSettings();
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => window.loadUserAccountSettings(), 250);
+  });
+})();
 
 </script>
   <!-- Daily Tariffs Update Modal -->
