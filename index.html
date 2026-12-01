@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SwiftDrive Systems Pro - Enterprise Fleet Operating System</title>
+  <title>CRP System Pro - Enterprise Fleet Operating System</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -91,7 +91,7 @@ input[type=number] {
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-lg font-extrabold tracking-tight text-white">Swift Drive</span>
+            <span class="text-lg font-extrabold tracking-tight text-white">CRP System</span>
             <span class="text-[10px] bg-indigo-500/20 text-indigo-400 font-bold px-2 py-0.5 rounded-md border border-indigo-500/30">PRO</span>
           </div>
           <p class="text-[11px] text-slate-400 font-medium">Fleet & Rental Operations Hub</p>
@@ -1179,9 +1179,18 @@ input[type=number] {
       <div class="space-y-3.5">
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Select Tour Guide *</label>
-          <select id="assignGuideSelect" onchange="validateTourAssignmentLive()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <option value="">-- Choose Guide --</option>
-          </select>
+          <div class="relative">
+            <div class="relative mb-1.5">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"></i>
+              <input type="text" id="assignGuideSearchInput" oninput="filterAssignGuideOptions()" placeholder="Type guide name, code, or phone to search..." autocomplete="off" class="w-full bg-slate-950 border border-slate-700/90 rounded-xl pl-8 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+              <button type="button" id="clearAssignGuideSearchBtn" onclick="clearAssignGuideSearch()" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <select id="assignGuideSelect" onchange="validateTourAssignmentLive()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="">-- Choose Guide --</option>
+            </select>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -5988,6 +5997,97 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('storage', syncIdentity);
 })();
+
+
+// ============================================================================
+// SEARCHABLE GUIDE DROPDOWN INSIDE ASSIGN TOUR MODAL
+// ============================================================================
+window.filterAssignGuideOptions = function(preferredId = '') {
+  const searchInput = document.getElementById('assignGuideSearchInput');
+  const selectEl = document.getElementById('assignGuideSelect');
+  const clearBtn = document.getElementById('clearAssignGuideSearchBtn');
+  if (!selectEl) return;
+
+  const query = (searchInput?.value || '').toLowerCase().trim();
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', !query);
+  }
+
+  const currentSelected = preferredId !== '' ? String(preferredId) : String(selectEl.value || '');
+  const list = Array.isArray(window.guidesData) ? window.guidesData : [];
+
+  const matches = list.filter(g => {
+    if (!query) return true;
+    const hay = `${g.guide_code || ''} ${g.name || ''} ${g.phone || ''} ${g.language || ''}`.toLowerCase();
+    return hay.includes(query);
+  });
+
+  selectEl.innerHTML = `<option value="">${
+    query
+      ? (matches.length ? `-- Select from ${matches.length} matching guide(s) --` : '-- No matching guide found --')
+      : '-- Choose Guide --'
+  }</option>` + matches.map(g => {
+    const label = `${g.guide_code ? '[' + g.guide_code + '] ' : ''}${g.name}${g.phone ? ' (' + g.phone + ')' : ''}`;
+    return `<option value="${g.id}">${label}</option>`;
+  }).join('');
+
+  if (currentSelected && matches.some(g => String(g.id) === currentSelected)) {
+    selectEl.value = currentSelected;
+  } else if (query && matches.length === 1) {
+    selectEl.value = String(matches[0].id);
+  } else {
+    selectEl.value = '';
+  }
+
+  if (typeof validateTourAssignmentLive === 'function') {
+    validateTourAssignmentLive();
+  }
+};
+
+window.clearAssignGuideSearch = function() {
+  const searchInput = document.getElementById('assignGuideSearchInput');
+  const currentSelected = document.getElementById('assignGuideSelect')?.value || '';
+  if (searchInput) {
+    searchInput.value = '';
+    searchInput.focus();
+  }
+  window.filterAssignGuideOptions(currentSelected);
+};
+
+const _origPopulateGuideDropdowns = window.populateGuideDropdowns;
+window.populateGuideDropdowns = function() {
+  if (typeof _origPopulateGuideDropdowns === 'function') {
+    _origPopulateGuideDropdowns();
+  }
+  const selectEl = document.getElementById('assignGuideSelect');
+  window.filterAssignGuideOptions(selectEl ? selectEl.value : '');
+};
+
+const _origOpenAssignTourModal = window.openAssignTourModal;
+window.openAssignTourModal = function(preselectGuideId = '', preselectDate = '') {
+  if (typeof _origOpenAssignTourModal === 'function') {
+    _origOpenAssignTourModal(preselectGuideId, preselectDate);
+  }
+  const searchInput = document.getElementById('assignGuideSearchInput');
+  if (searchInput) {
+    searchInput.value = '';
+  }
+  window.filterAssignGuideOptions(preselectGuideId ? String(preselectGuideId) : '');
+  setTimeout(() => {
+    if (!preselectGuideId && searchInput) searchInput.focus();
+  }, 50);
+};
+
+const _origOpenEditAssignmentModal = window.openEditAssignmentModal;
+window.openEditAssignmentModal = function(assignmentId) {
+  if (typeof _origOpenEditAssignmentModal === 'function') {
+    _origOpenEditAssignmentModal(assignmentId);
+  }
+  const item = (window.guideAssignmentsData || []).find(a => String(a.id) === String(assignmentId));
+  const searchInput = document.getElementById('assignGuideSearchInput');
+  if (searchInput) searchInput.value = '';
+  window.filterAssignGuideOptions(item ? String(item.guide_id) : '');
+};
 
 </script>
   <!-- Daily Tariffs Update Modal -->
