@@ -185,7 +185,7 @@ input[type=number] {
 <button onclick="switchTab('guides')" id="tabBtn-guides" class="px-4 py-1.5 rounded-full hover:text-white hover:bg-slate-800 transition">
   Guide
 </button>
-        <button onclick="switchTab('users')" id="tabBtn-users" class="px-4 py-1.5 rounded-full hover:text-white hover:bg-slate-800 transition">
+        <button onclick="switchTab('users')" id="tabBtn-users" class="hidden px-4 py-1.5 rounded-full hover:text-white hover:bg-slate-800 transition">
           Users
         </button>
         <button onclick="switchTab('settings')" id="tabBtn-settings" class="px-4 py-1.5 rounded-full hover:text-white hover:bg-slate-800 transition">
@@ -6088,6 +6088,177 @@ window.openEditAssignmentModal = function(assignmentId) {
   if (searchInput) searchInput.value = '';
   window.filterAssignGuideOptions(item ? String(item.guide_id) : '');
 };
+
+
+
+  // ==========================================================================
+  // ADMIN-ONLY USERS TAB VISIBILITY & SUPABASE APP_USERS MANAGEMENT
+  // ==========================================================================
+  function isCurrentUserAdmin(roleOverride) {
+    const r = String(
+      roleOverride ||
+      localStorage.getItem('crp_active_role') ||
+      localStorage.getItem('crpUserRole') ||
+      document.getElementById('headerUserRole')?.innerText ||
+      ''
+    ).trim().toLowerCase();
+    const u = String(
+      localStorage.getItem('crp_active_user') ||
+      localStorage.getItem('crpLoggedUser') ||
+      document.getElementById('headerUserName')?.innerText ||
+      ''
+    ).trim().toLowerCase();
+    return r === 'admin' || u === 'admin' || u === 'ashen';
+  }
+
+  function applyUsersTabVisibility(roleOverride) {
+    const isAdmin = isCurrentUserAdmin(roleOverride);
+    const usersTabBtn = document.getElementById('tabBtn-users');
+    const usersView = document.getElementById('view-users');
+
+    if (usersTabBtn) {
+      if (isAdmin) {
+        usersTabBtn.classList.remove('hidden');
+      } else {
+        usersTabBtn.classList.add('hidden');
+      }
+    }
+
+    if (!isAdmin && usersView && !usersView.classList.contains('hidden')) {
+      usersView.classList.add('hidden');
+      if (typeof switchTab === 'function') {
+        switchTab('dashboard');
+      } else {
+        const dashView = document.getElementById('view-dashboard');
+        if (dashView) dashView.classList.remove('hidden');
+      }
+    }
+  }
+
+  const _origSwitchTab = window.switchTab;
+  window.switchTab = function(tabName) {
+    if (tabName === 'users' && !isCurrentUserAdmin()) {
+      if (typeof showToast === 'function') {
+        showToast("Admin access required for Users.");
+      }
+      if (typeof _origSwitchTab === 'function') {
+        return _origSwitchTab('dashboard');
+      }
+      return;
+    }
+    if (typeof _origSwitchTab === 'function') {
+      _origSwitchTab(tabName);
+    }
+    applyUsersTabVisibility();
+  };
+
+  window.loadUsers = async function() {
+    applyUsersTabVisibility();
+    const body = document.getElementById('usersTableBody');
+    if (!body) return;
+
+    if (!isCurrentUserAdmin()) {
+      body.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-rose-400 text-xs">Admin access required.</td></tr>`;
+      return;
+    }
+
+    try {
+      const sb = window.supabaseClient || (window.supabase && window.supabase.createClient(
+        "https://xyhlqyrcliwqdpddfzlo.supabase.co",
+        "sb_publishable_x6CTbctPAKRvKDP94dZwZg_UNi776_v"
+      ));
+      if (sb) {
+        const { data: sbUsers, error } = await sb
+          .from('app_users')
+          .select('id, username, role, is_active')
+          .order('username', { ascending: true });
+
+        if (!error && Array.isArray(sbUsers)) {
+          body.innerHTML = sbUsers.map((u, i) => {
+            const roleVal = (u.role || 'User').toLowerCase() === 'admin' ? 'Admin' : 'User';
+            return `
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3 pl-2 font-mono text-xs text-slate-400">#${i + 1}</td>
+                <td class="py-3 font-bold text-white text-xs">${u.username}</td>
+                <td class="py-3">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${roleVal === 'Admin' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'}">
+                    ${roleVal}
+                  </span>
+                </td>
+                <td class="py-3 text-right pr-2">
+                  <select onchange="window.changeSupabaseUserRole('${u.id}', '${u.username}', this.value)" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2 py-1 focus:outline-none">
+                    <option value="User" ${roleVal === 'User' ? 'selected' : ''}>User</option>
+                    <option value="Admin" ${roleVal === 'Admin' ? 'selected' : ''}>Admin</option>
+                  </select>
+                </td>
+              </tr>
+            `;
+          }).join('');
+          return;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const res = await fetch('/api/users');
+      if (!res.ok) return;
+      const data = await res.json();
+      const users = data.users || [];
+      body.innerHTML = users.map(u => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 pl-2 font-mono text-xs text-slate-400">#${u.id}</td>
+          <td class="py-3 font-bold text-white text-xs">${u.username}</td>
+          <td class="py-3">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'Admin' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'}">
+              ${u.role}
+            </span>
+          </td>
+          <td class="py-3 text-right pr-2">
+            <select onchange="changeUserRole(${u.id}, this.value)" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2 py-1 focus:outline-none">
+              <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
+              <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      console.error("Users load error:", err);
+    }
+  };
+
+  window.changeSupabaseUserRole = async function(userId, username, newRole) {
+    if (!isCurrentUserAdmin()) return;
+    try {
+      const sb = window.supabaseClient || (window.supabase && window.supabase.createClient(
+        "https://xyhlqyrcliwqdpddfzlo.supabase.co",
+        "sb_publishable_x6CTbctPAKRvKDP94dZwZg_UNi776_v"
+      ));
+      if (sb && userId) {
+        const { error } = await sb
+          .from('app_users')
+          .update({ role: newRole })
+          .eq('id', userId);
+        if (!error) {
+          if (typeof showToast === 'function') showToast(`${username} role updated to ${newRole}!`);
+          window.loadUsers();
+          return;
+        }
+      }
+    } catch (_) {}
+  };
+
+  const _origSetLoggedInUser = window.setLoggedInUser;
+  window.setLoggedInUser = function(name, role) {
+    if (typeof _origSetLoggedInUser === 'function') {
+      _origSetLoggedInUser(name, role);
+    }
+    applyUsersTabVisibility(role);
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyUsersTabVisibility();
+    setTimeout(() => applyUsersTabVisibility(), 350);
+  });
 
 </script>
   <!-- Daily Tariffs Update Modal -->
