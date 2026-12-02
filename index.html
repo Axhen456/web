@@ -923,6 +923,10 @@ input[type=number] {
             </button>
           </div>
 
+          <button type="button" id="openShoppingListBtn" onclick="window.openShoppingListModal()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-amber-600/20">
+            <i class="fa-solid fa-bag-shopping text-xs"></i> Shopping List
+          </button>
+
           <button type="button" onclick="openGuideWhatsAppModal()" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-teal-600/20">
             <i class="fa-brands fa-whatsapp text-sm"></i> Send Tours WA
           </button>
@@ -1370,10 +1374,15 @@ input[type=number] {
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-3 border-t border-slate-800">
-        <button type="button" id="btnDeleteAssignment" onclick="deleteCurrentAssignment()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white border border-rose-500/30 transition">
-          <i class="fa-solid fa-trash mr-1"></i> Delete Tour
-        </button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnDeleteAssignment" onclick="deleteCurrentAssignment()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white border border-rose-500/30 transition">
+            <i class="fa-solid fa-trash mr-1"></i> Delete Tour
+          </button>
+          <button type="button" id="btnOpenTourShoppingList" onclick="const aid = document.getElementById('editAssignmentId')?.value; window.closeAssignTourModal(); window.openShoppingListModal(aid);" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 hover:bg-amber-600 hover:text-white border border-amber-500/30 transition">
+            <i class="fa-solid fa-bag-shopping mr-1"></i> Shopping List
+          </button>
+        </div>
         <div class="flex items-center gap-2 ml-auto">
           <button type="button" onclick="closeAssignTourModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancel</button>
           <button type="button" id="btnSaveAssignment" onclick="saveTourAssignment()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20">
@@ -5652,6 +5661,7 @@ window.openAssignTourModal = function(preselectGuideId = '', preselectDate = '')
   document.getElementById('assignToDate').value = defaultDate;
   document.getElementById('assignNotes').value = '';
   document.getElementById('btnDeleteAssignment').classList.add('hidden');
+  document.getElementById('btnOpenTourShoppingList')?.classList.add('hidden');
   document.getElementById('assignValidationAlert').classList.add('hidden');
 
   onAssignDatesChange();
@@ -5676,6 +5686,7 @@ window.openEditAssignmentModal = function(assignmentId) {
   document.getElementById('assignToDate').value = item.to_date;
   document.getElementById('assignNotes').value = item.notes || '';
   document.getElementById('btnDeleteAssignment').classList.remove('hidden');
+  document.getElementById('btnOpenTourShoppingList')?.classList.remove('hidden');
   document.getElementById('assignValidationAlert').classList.add('hidden');
 
   onAssignDatesChange();
@@ -7202,6 +7213,319 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
   });
 })();
 
+
+
+// ============================================================================
+// EXOTIC HOLIDAYS INTERNATIONAL SHOPPING LIST GENERATOR (WORD / PRINT)
+// ============================================================================
+(function() {
+  const SHOPPING_SECTIONS = [
+    {
+      title: "SPICE GARDEN",
+      subtitle: "",
+      shops: [
+        "Lanka ayurvedic village21",
+        "25 Spice",
+        "Regent Spice",
+        "Heritage",
+        "Luck grove - Matale",
+        "Sirilak 50",
+        "Isiwara",
+        "Highland",
+        "Susantha",
+        "Wadula",
+        "CEYLOAN AYURVEDIC VILLAGE (PVT) LTD."
+      ]
+    },
+    {
+      title: "GEM SHOP",
+      subtitle: "Kandy - Colombo",
+      shops: [
+        "Hemachandra",
+        "Amitha",
+        "Isini",
+        "Lakmini Kandy",
+        "Zam Gems Colombo",
+        "Rampart Hotel (Galle Fort)",
+        "Premadasa Gem Shop (kandy)",
+        "Premadasa Gem (Colombo )",
+        "Serene Gems Gallery"
+      ]
+    },
+    {
+      title: "BATHIKS",
+      subtitle: "",
+      shops: [
+        "Gunathilake"
+      ]
+    },
+    {
+      title: "WOOD CARVING",
+      subtitle: "",
+      shops: [
+        "OKRAY",
+        "LUCKRUKA",
+        "RAJANIMA"
+      ]
+    },
+    {
+      title: "TEA",
+      subtitle: "",
+      shops: [
+        "Ebilimeegama",
+        "Kadugannawa Tea",
+        "Blue Field",
+        "Giragama"
+      ]
+    }
+  ];
+
+  function extractCleanRef(item) {
+    const raw = (item?.display_label || item?.ref_number || '').trim();
+    const match = raw.match(/\b(\d{6,12})\b/);
+    return match ? match[1] : raw;
+  }
+
+  function findGuidePhone(assignment) {
+    if (!assignment) return '';
+    const guides = Array.isArray(window.guidesData) ? window.guidesData : [];
+    const byId = guides.find(g => String(g.id) === String(assignment.guide_id));
+    if (byId && byId.phone) return String(byId.phone).trim();
+    const byName = guides.find(g => (g.name || '').trim().toLowerCase() === (assignment.guide_name || '').trim().toLowerCase());
+    return (byName && byName.phone) ? String(byName.phone).trim() : '';
+  }
+
+  function buildShoppingSheetHtml(meta) {
+    const dateVal = meta.date || '';
+    const guideNameVal = meta.guideName || '';
+    const guidePhoneVal = meta.guidePhone || '';
+    const guideDisplay = guideNameVal
+      ? (guidePhoneVal ? `${guideNameVal} (${guidePhoneVal})` : guideNameVal)
+      : '';
+    const ehiVal = meta.ehiRef || '';
+
+    let rowsHtml = `
+      <tr style="background:#f8fafc;font-weight:700;border-top:1px solid #1e293b;border-bottom:1px solid #1e293b;">
+        <td style="padding:6px 8px;border-right:1px solid #94a3b8;width:44%;">SHOP</td>
+        <td style="padding:6px 8px;border-right:1px solid #94a3b8;width:10%;text-align:center;">&#10003;</td>
+        <td style="padding:6px 8px;border-right:1px solid #94a3b8;width:22%;text-align:center;">AMOUNT</td>
+        <td style="padding:6px 8px;width:24%;text-align:center;">SIGNATURE</td>
+      </tr>
+    `;
+
+    SHOPPING_SECTIONS.forEach(sec => {
+      rowsHtml += `
+        <tr style="background:#e2e8f0;font-weight:700;border-bottom:1px solid #94a3b8;">
+          <td style="padding:5px 8px;border-right:1px solid #94a3b8;">${sec.title}</td>
+          <td colspan="3" style="padding:5px 8px;">${sec.subtitle || ''}</td>
+        </tr>
+      `;
+      sec.shops.forEach(shop => {
+        rowsHtml += `
+          <tr style="border-bottom:1px solid #cbd5e1;">
+            <td style="padding:5px 8px;border-right:1px solid #94a3b8;">&#10070;&nbsp;&nbsp;${shop}</td>
+            <td style="padding:5px 8px;border-right:1px solid #94a3b8;"></td>
+            <td style="padding:5px 8px;border-right:1px solid #94a3b8;"></td>
+            <td style="padding:5px 8px;"></td>
+          </tr>
+        `;
+      });
+    });
+
+    return `
+      <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#0f172a;">
+        <div style="text-align:center;margin-bottom:12px;">
+          <div style="font-size:16px;font-weight:900;letter-spacing:1.5px;color:#1e3a8a;">EXOTIC HOLIDAYS</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#dc2626;">INTERNATIONAL</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:12px;">
+          <tr>
+            <td style="padding:3px 6px;width:90px;font-weight:700;">Date</td>
+            <td style="padding:3px 6px;width:14px;font-weight:700;">:</td>
+            <td style="padding:3px 6px;border-bottom:1px solid #cbd5e1;">${dateVal}</td>
+          </tr>
+          <tr>
+            <td style="padding:3px 6px;font-weight:700;">Guide</td>
+            <td style="padding:3px 6px;font-weight:700;">:</td>
+            <td style="padding:3px 6px;border-bottom:1px solid #cbd5e1;font-weight:600;">${guideDisplay}</td>
+          </tr>
+          <tr>
+            <td style="padding:3px 6px;font-weight:700;">EHI</td>
+            <td style="padding:3px 6px;font-weight:700;">:</td>
+            <td style="padding:3px 6px;border-bottom:1px solid #cbd5e1;font-family:monospace;font-weight:700;">${ehiVal}</td>
+          </tr>
+        </table>
+        <table style="width:100%;border-collapse:collapse;border:1px solid #94a3b8;font-size:11px;">
+          ${rowsHtml}
+        </table>
+      </div>
+    `;
+  }
+
+  window.openShoppingListModal = function(preselectAssignmentId = '') {
+    const modal = document.getElementById('shoppingListModal');
+    if (!modal) return;
+    document.body.appendChild(modal);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    const sel = document.getElementById('slTourSelect');
+    const tours = (window.guideAssignmentsData || []).filter(a =>
+      !(String(a.ref_number || '').startsWith('STATUS-') || a.entry_type === 'Status / Hold')
+    );
+
+    if (sel) {
+      sel.innerHTML = `<option value="">-- Choose Tour (${tours.length}) --</option>` +
+        tours.map(t => {
+          const refClean = extractCleanRef(t);
+          return `<option value="${t.id}">${refClean} — ${t.guide_name || 'Guide'} (${t.from_date || ''})</option>`;
+        }).join('');
+
+      if (preselectAssignmentId && tours.some(t => String(t.id) === String(preselectAssignmentId))) {
+        sel.value = String(preselectAssignmentId);
+      } else if (tours.length > 0 && !sel.value) {
+        sel.value = String(tours[0].id);
+      }
+    }
+
+    window.onShoppingTourSelect();
+  };
+
+  window.closeShoppingListModal = function() {
+    const modal = document.getElementById('shoppingListModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  };
+
+  window.onShoppingTourSelect = function() {
+    const id = document.getElementById('slTourSelect')?.value || '';
+    const item = (window.guideAssignmentsData || []).find(a => String(a.id) === String(id));
+
+    const dateEl = document.getElementById('slDateInput');
+    const guideEl = document.getElementById('slGuideNameInput');
+    const phoneEl = document.getElementById('slGuidePhoneInput');
+    const ehiEl = document.getElementById('slEhiRefInput');
+
+    if (item) {
+      if (dateEl) dateEl.value = item.from_date || '';
+      if (guideEl) guideEl.value = item.guide_name || '';
+      if (phoneEl) phoneEl.value = findGuidePhone(item);
+      if (ehiEl) ehiEl.value = extractCleanRef(item);
+    }
+
+    window.renderShoppingListSheet();
+  };
+
+  window.renderShoppingListSheet = function() {
+    const target = document.getElementById('shoppingListPrintableSheet');
+    if (!target) return;
+    target.innerHTML = buildShoppingSheetHtml({
+      date: document.getElementById('slDateInput')?.value?.trim() || '',
+      guideName: document.getElementById('slGuideNameInput')?.value?.trim() || '',
+      guidePhone: document.getElementById('slGuidePhoneInput')?.value?.trim() || '',
+      ehiRef: document.getElementById('slEhiRefInput')?.value?.trim() || ''
+    });
+  };
+
+  window.printShoppingListSheet = function() {
+    const content = document.getElementById('shoppingListPrintableSheet')?.innerHTML || '';
+    if (!content) return;
+    const win = window.open('', '_blank', 'width=850,height=900');
+    if (!win) {
+      alert('Popup blocked! Please allow popups to print.');
+      return;
+    }
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Shopping List</title>
+        <style>
+          body { margin: 20px; font-family: Arial, sans-serif; color: #0f172a; }
+          @media print { body { margin: 0; } }
+        </style>
+      </head>
+      <body>${content}</body>
+      </html>
+    `);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); }, 250);
+  };
+
+  window.downloadShoppingListDoc = async function() {
+    const dateVal = document.getElementById('slDateInput')?.value?.trim() || '';
+    const guideNameVal = document.getElementById('slGuideNameInput')?.value?.trim() || '';
+    const guidePhoneVal = document.getElementById('slGuidePhoneInput')?.value?.trim() || '';
+    const ehiRefVal = document.getElementById('slEhiRefInput')?.value?.trim() || '';
+
+    const guidePart = (guideNameVal || 'Guide').replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'Guide';
+    const refPart = (ehiRefVal || 'Tour').replace(/[^a-zA-Z0-9_-]/g, '').trim() || 'Tour';
+
+    try {
+      const resp = await fetch('/api/shopping_list/docx', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: dateVal,
+          guide_name: guideNameVal,
+          guide_phone: guidePhoneVal,
+          ehi_ref: ehiRefVal
+        })
+      });
+
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Shopping list ${guidePart} ${refPart}.docx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+    } catch (_) {}
+
+    const content = document.getElementById('shoppingListPrintableSheet')?.innerHTML || '';
+    if (!content) return;
+    const htmlDoc = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:w="urn:schemas-microsoft-com:office:word"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>Shopping List</title></head>
+      <body>${content}</body>
+      </html>
+    `;
+    const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Shopping list ${guidePart} ${refPart}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  // Add a quick "Shopping List" button inside the Tour Guides header bar
+  document.addEventListener('DOMContentLoaded', () => {
+    const guidesHeaderActions = document.getElementById('openShoppingListBtn')?.parentElement;
+    if (guidesHeaderActions && !document.getElementById('openShoppingListBtn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'openShoppingListBtn';
+      btn.onclick = () => window.openShoppingListModal();
+      btn.className = "px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-amber-600/20";
+      btn.innerHTML = '<i class="fa-solid fa-bag-shopping text-xs"></i> Shopping List';
+      guidesHeaderActions.insertBefore(btn, guidesHeaderActions.lastElementChild);
+    }
+  });
+})();
+
 </script>
   <!-- Daily Tariffs Update Modal -->
 <div id="tariffModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
@@ -7301,6 +7625,71 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           <button type="button" onclick="closeGuideWhatsAppModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Close</button>
           <button type="button" onclick="sendGuideWhatsAppNow()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 flex items-center gap-1.5 transition">
             <i class="fa-brands fa-whatsapp text-sm"></i> Open WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== EXOTIC HOLIDAYS SHOPPING LIST MODAL ==================== -->
+  <div id="shoppingListModal" class="hidden fixed inset-0 z-[85] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="shoppingListModalCard" class="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl p-6 shadow-2xl space-y-4 my-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-base">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Round Tour Shopping List (Exotic Holidays International)</h3>
+            <p class="text-[11px] text-slate-400">Select a tour to auto-fill Date, Guide (with Phone), and EHI Reference No.</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.closeShoppingListModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Tour Selector + Editable Fields -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
+        <div class="md:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Select Tour / Assignment</label>
+          <select id="slTourSelect" onchange="window.onShoppingTourSelect()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+            <option value="">-- Choose Tour --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Date</label>
+          <input type="text" id="slDateInput" oninput="window.renderShoppingListSheet()" placeholder="2026-12-02" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">EHI Ref No.</label>
+          <input type="text" id="slEhiRefInput" oninput="window.renderShoppingListSheet()" placeholder="90125618" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Guide Name</label>
+          <input type="text" id="slGuideNameInput" oninput="window.renderShoppingListSheet()" placeholder="Janaka Perera 01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Guide Phone Number</label>
+          <input type="text" id="slGuidePhoneInput" oninput="window.renderShoppingListSheet()" placeholder="0777404996" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+        </div>
+      </div>
+
+      <!-- Printable / Exportable Document Sheet Preview -->
+      <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 overflow-x-auto max-h-[460px] overflow-y-auto">
+        <div id="shoppingListPrintableSheet" class="bg-white text-slate-900 mx-auto p-6 rounded-xl shadow-md max-w-[760px] text-xs font-sans">
+          <!-- Populated dynamically by renderShoppingListSheet() -->
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+        <button type="button" onclick="window.downloadShoppingListDoc()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-word"></i> Download Word (.doc)
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.closeShoppingListModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Close</button>
+          <button type="button" onclick="window.printShoppingListSheet()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-print"></i> Print / Save PDF
           </button>
         </div>
       </div>
