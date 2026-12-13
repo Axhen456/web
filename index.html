@@ -5644,8 +5644,7 @@ window.renderGuideRosterCalendar = function() {
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   let headerHtml = `<tr>
     <th class="sticky left-0 z-30 bg-slate-950 py-2.5 px-3 text-left text-[10px] font-bold text-slate-400 uppercase border-r border-slate-800 min-w-[46px] w-[46px] text-center">No</th>
-    <th class="sticky left-[46px] z-30 bg-slate-950 py-2.5 px-3 text-left text-[10px] font-bold text-slate-300 uppercase border-r border-slate-800 min-w-[165px] w-[165px]">Guide Name</th>
-    <th class="sticky left-[211px] z-30 bg-slate-950 py-2.5 px-3 text-left text-[10px] font-bold text-slate-400 uppercase border-r border-slate-700 min-w-[100px] w-[100px]">Phone</th>`;
+    <th class="sticky left-[46px] z-30 bg-slate-950 py-2.5 px-3 text-left text-[10px] font-bold text-slate-300 uppercase border-r border-slate-700 min-w-[165px] w-[165px]">Guide Name</th>`;
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dateObj = new Date(year, month - 1, d);
@@ -5725,7 +5724,7 @@ window.renderGuideRosterCalendar = function() {
     monthRows.get(String(g.id)).some(trip=>categoryByAssignment.get(trip)===vehicleType));
 
   if (filteredGuides.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${daysInMonth + 3}" class="py-10 text-center text-slate-500 text-xs">No guides or tours match your filter for this month.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${daysInMonth + 2}" class="py-10 text-center text-slate-500 text-xs">No guides or tours match your filter for this month.</td></tr>`;
     return;
   }
 
@@ -5794,8 +5793,7 @@ window.renderGuideRosterCalendar = function() {
 
     return `<tr data-transfer-guide-id="${g.id}" class="hover:bg-slate-800/30 transition">
       <td class="sticky left-0 z-10 bg-slate-950/95 py-1.5 px-2 text-center font-mono text-[11px] text-slate-400 border-r border-slate-800">${g.guide_code || (idx + 1)}</td>
-      <td class="sticky left-[46px] z-10 bg-slate-950/95 py-1.5 px-3 font-bold text-white text-xs border-r border-slate-800 truncate max-w-[165px]" title="${g.name}">${g.name}</td>
-      <td class="sticky left-[211px] z-10 bg-slate-950/95 py-1.5 px-2.5 font-mono text-[11px] text-slate-400 border-r border-slate-700">${g.phone || '-'}</td>
+      <td class="sticky left-[46px] z-10 bg-slate-950/95 py-1.5 px-3 font-bold text-white text-xs border-r border-slate-700 truncate max-w-[165px]" title="${g.name}">${g.name}</td>
       ${cellsHtml}
     </tr>`;
   }).join('');
