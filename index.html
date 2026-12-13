@@ -370,6 +370,26 @@ input[type=number] {
         </div>
       </div>
 
+      <!-- Read-only two-day roster reminder -->
+      <section id="dashboardUpcomingTours" aria-labelledby="upcomingToursHeading" class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-500">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="upcomingToursHeading" class="text-base font-extrabold text-white">
+              <i class="fa-regular fa-bell text-amber-400 mr-1.5" aria-hidden="true"></i>Upcoming Tours
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Tours starting in the next two days · Sri Lanka time</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="upcomingToursReviewCount" hidden class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-400"></span>
+            <button id="upcomingToursRefresh" type="button" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-50">
+              <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>Refresh Tours
+            </button>
+          </div>
+        </div>
+        <p id="upcomingToursStatus" role="status" class="text-xs text-slate-400 mt-3">Loading upcoming tours…</p>
+        <div id="upcomingToursDays" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 [&[hidden]]:!hidden" hidden></div>
+      </section>
+
       <!-- Workspace Title -->
       <div class="flex items-center justify-between px-1">
         <div>
@@ -5533,6 +5553,7 @@ async function fetchGuidesAndRoster() {
 
     window.guidesData = gRes.data || [];
     window.guideAssignmentsData = aRes.data || [];
+    dashboardRosterStatus = aRes.error ? 'error' : 'ready';
 
     updateGuideKPIs();
     populateGuideDropdowns();
@@ -5541,6 +5562,8 @@ async function fetchGuidesAndRoster() {
     renderAllAssignmentsTable();
   } catch (err) {
     console.error('Error loading guides & roster:', err);
+    dashboardRosterStatus = 'error';
+    renderDashboardUpcomingTours();
   }
 }
 
@@ -5580,6 +5603,7 @@ function updateGuideKPIs() {
   setTxt('kpiBusyGuides', busyCount);
   setTxt('kpiTotalRefs', actualRefs);
   setTxt('totalToursBadge', window.guideAssignmentsData.length);
+  renderDashboardUpcomingTours();
 }
 
 window.switchGuideSubView = function(view) {
@@ -5620,6 +5644,118 @@ function rosterVehicleKey(assignment, localMeta) {
   const pax = Number(raw);
   if (!Number.isSafeInteger(pax) || pax < 1) return 'UNKNOWN';
   return ROSTER_VEHICLE_CATEGORIES.find(category=>pax<=category.limit).key;
+}
+
+// Dashboard reminder: read from the existing roster, without changing assignments.
+const dashboardTourDayKey = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const dashboardTourDayLabel = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+});
+let dashboardRosterStatus = 'loading';
+let dashboardLastDayKey = '';
+
+function dashboardTourWindow(now) {
+  const parts = Object.fromEntries(dashboardTourDayKey.formatToParts(now).map(part => [part.type, part.value]));
+  const today = `${parts.year}-${parts.month}-${parts.day}`;
+  const base = new Date(today + 'T00:00:00Z');
+  const days = [1, 2].map(offset => {
+    const date = new Date(base);
+    date.setUTCDate(date.getUTCDate() + offset);
+    return { key: date.toISOString().slice(0, 10), label: dashboardTourDayLabel.format(date) };
+  });
+  return { today, days };
+}
+
+function dashboardTourGroups(assignments, guides, localMeta, days) {
+  const guideNames = new Map(guides.map(guide => [String(guide.id), String(guide.name || '').trim()]));
+  const groups = new Map(days.map(day => [day.key, []]));
+  for (const tour of assignments) {
+    const rows = groups.get(tour.from_date);
+    if (!rows || rosterIsHold(tour)) continue;
+    const guide = guideNames.get(String(tour.guide_id)) || String(tour.guide_name || '').trim();
+    const vehicle = rosterVehicleKey(tour, localMeta);
+    const needs = [];
+    if (!guide) needs.push('Guide Not Set');
+    if (vehicle === 'UNKNOWN') needs.push('Pax Not Set');
+    rows.push({
+      label: String(tour.display_label || tour.ref_number || 'Tour'),
+      guide: guide || 'No guide listed',
+      needs,
+    });
+  }
+  for (const rows of groups.values()) {
+    rows.sort((a, b) => Number(Boolean(b.needs.length)) - Number(Boolean(a.needs.length)) ||
+      a.label.localeCompare(b.label, undefined, { numeric: true }));
+  }
+  return groups;
+}
+
+function renderDashboardUpcomingTours(now = new Date()) {
+  const grid = document.getElementById('upcomingToursDays');
+  if (!grid) return;
+  const status = document.getElementById('upcomingToursStatus');
+  const review = document.getElementById('upcomingToursReviewCount');
+  const refresh = document.getElementById('upcomingToursRefresh');
+  const windowDates = dashboardTourWindow(now);
+  dashboardLastDayKey = windowDates.today;
+  const ready = dashboardRosterStatus === 'ready';
+  refresh.disabled = dashboardRosterStatus === 'loading';
+  status.hidden = ready;
+  grid.hidden = !ready;
+  review.hidden = true;
+  if (!ready) {
+    status.textContent = dashboardRosterStatus === 'error'
+      ? 'Upcoming tours could not be loaded. Select Refresh Tours to try again.'
+      : 'Loading upcoming tours…';
+    grid.replaceChildren();
+    return;
+  }
+
+  let meta = {};
+  try { meta = JSON.parse(localStorage.getItem('crp_tour_extra_meta') || '{}') || {}; } catch (_) {}
+  const groups = dashboardTourGroups(window.guideAssignmentsData, window.guidesData, meta, windowDates.days);
+  const el = (tag, classes, text) => {
+    const node = document.createElement(tag);
+    node.className = classes;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  let needsReview = 0;
+  const cards = windowDates.days.map((day, i) => {
+    const rows = groups.get(day.key);
+    const card = el('div', 'rounded-xl border border-slate-700 bg-slate-950/60 p-3');
+    const top = el('div', 'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1');
+    top.append(el('h4', 'text-sm font-bold text-white', i ? 'Day After Tomorrow' : 'Tomorrow'),
+      el('span', 'text-xs text-slate-400', day.label));
+    card.append(top);
+    if (!rows.length) {
+      card.append(el('p', 'mt-2 text-xs text-slate-400', 'No tours starting.'));
+      return card;
+    }
+    const list = el('ul', 'mt-2 max-h-48 overflow-y-auto divide-y divide-slate-800');
+    list.tabIndex = 0;
+    list.setAttribute('aria-label', 'Tours starting ' + (i ? 'the day after tomorrow' : 'tomorrow'));
+    for (const tour of rows) {
+      const li = el('li', 'flex flex-wrap items-start justify-between gap-2 py-2');
+      const text = el('div', 'min-w-0');
+      text.append(el('p', 'break-words text-xs font-bold text-slate-100', tour.label),
+        el('p', 'break-words text-xs text-slate-400', tour.guide));
+      li.append(text);
+      if (tour.needs.length) {
+        needsReview++;
+        li.append(el('span', 'rounded-md bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-400',
+          'Needs Review · ' + tour.needs.join(' · ')));
+      }
+      list.append(li);
+    }
+    card.append(list);
+    return card;
+  });
+  grid.replaceChildren(...cards);
+  review.textContent = `${needsReview} to review`;
+  review.hidden = !needsReview;
 }
 
 window.renderGuideRosterCalendar = function() {
@@ -6231,6 +6367,21 @@ document.addEventListener('click', async function(e) {
 
 document.addEventListener('DOMContentLoaded', () => {
   fetchGuidesAndRoster();
+  const refresh = document.getElementById('upcomingToursRefresh');
+  if (!refresh) return;
+  refresh.addEventListener('click', async () => {
+    dashboardRosterStatus = 'loading';
+    renderDashboardUpcomingTours();
+    await fetchGuidesAndRoster();
+  });
+  const refreshDay = () => {
+    const now = new Date();
+    if (dashboardTourWindow(now).today !== dashboardLastDayKey) renderDashboardUpcomingTours(now);
+  };
+  window.setInterval(refreshDay, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshDay();
+  });
 });
 
 
