@@ -155,6 +155,16 @@ input[type=number] {
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
+    #guideRosterThead th[aria-current="date"] {
+      background-color: #115e59;
+      color: #f0fdfa;
+      border-bottom: 3px solid #5eead4;
+    }
+    html.light-theme #guideRosterThead th[aria-current="date"] {
+      background-color: #ccfbf1 !important;
+      color: #134e4a !important;
+      border-bottom-color: #0d9488 !important;
+    }
     html.light-theme #vehicleGalleryModal,
     html.light-theme #galleryScrollContainer {
       background-color: #f8fafc !important;
@@ -164,6 +174,190 @@ input[type=number] {
       background-color: #4f46e5 !important;
       color: #ffffff !important;
     }
+  </style>
+
+  <style id="swiftLightContrast">
+    html.light-theme { color-scheme: light; }
+
+    /* Keep text legible on colored actions without changing neutral labels. */
+    html.light-theme .glass-nav [data-light-primary],
+    html.light-theme #view-guides button.bg-indigo-600 {
+      color: #ffffff !important;
+      background: #4338ca !important;
+    }
+    html.light-theme .glass-nav [data-light-primary]:hover,
+    html.light-theme #view-guides button.bg-indigo-600:hover { background: #3730a3 !important; }
+    html.light-theme #view-guides #openShoppingListBtn { color: #ffffff !important; background-color: #92400e !important; }
+    html.light-theme #view-guides #openShoppingListBtn:hover { background-color: #78350f !important; }
+    html.light-theme #view-guides button.bg-emerald-600 { color: #ffffff !important; background-color: #047857 !important; }
+    html.light-theme #view-guides button.bg-emerald-600:hover { background-color: #065f46 !important; }
+    html.light-theme #view-guides button.bg-teal-600 { color: #ffffff !important; background-color: #0f766e !important; }
+    html.light-theme #view-guides button.bg-teal-600:hover { background-color: #115e59 !important; }
+
+    html.light-theme .glass-nav [data-light-ai] {
+      color: #3730a3 !important;
+      background: #eef2ff !important;
+      border-color: #a5b4fc !important;
+    }
+    html.light-theme .glass-nav [data-light-ai]:hover { background: #e0e7ff !important; }
+    html.light-theme .glass-nav [data-light-ai] i,
+    html.light-theme .glass-nav .text-indigo-400,
+    html.light-theme #view-guides .text-indigo-400,
+    html.light-theme #view-guides .text-indigo-300 { color: #3730a3 !important; }
+    html.light-theme .glass-nav .text-amber-400,
+    html.light-theme .glass-nav .text-amber-300,
+    html.light-theme #view-guides .text-amber-400,
+    html.light-theme #dashboardUpcomingTours .text-amber-400 { color: #92400e !important; }
+    html.light-theme .glass-nav .text-emerald-400,
+    html.light-theme #view-guides .text-emerald-400,
+    html.light-theme #rosterDragHint { color: #065f46 !important; }
+    html.light-theme #view-guides .text-cyan-400 { color: #155e75 !important; }
+    html.light-theme #view-guides .text-purple-300 { color: #6b21a8 !important; }
+    html.light-theme #view-guides .text-rose-300 { color: #9f1239 !important; }
+    html.light-theme #view-guides .glass-card.border-l-indigo-500 { border-left-color: #6366f1 !important; }
+    html.light-theme #view-guides .glass-card.border-l-emerald-500 { border-left-color: #059669 !important; }
+    html.light-theme #view-guides .glass-card.border-l-amber-500 { border-left-color: #d97706 !important; }
+    html.light-theme #view-guides .glass-card.border-l-cyan-500 { border-left-color: #0891b2 !important; }
+
+    html.light-theme #rosterGoToday { color: #115e59 !important; background-color: #ccfbf1 !important; border-color: #0d9488 !important; }
+    html.light-theme #rosterGoToday:hover { background-color: #99f6e4 !important; }
+    html.light-theme #guideRosterThead th[data-roster-weekend]:not([aria-current="date"]) {
+      color: #92400e !important;
+      background-color: #fffbeb !important;
+    }
+    html.light-theme #guideRosterTbody tr + tr { border-top-color: #e2e8f0 !important; }
+    html.light-theme #guideRosterTbody tr:hover { background-color: #f8fafc !important; }
+    html.light-theme #guideRosterTbody td[data-roster-date-cell]:hover[onclick]:not(.tour-transfer-drop-target) { background-color: #ecfdf5 !important; }
+    html.light-theme #guideRosterTbody td.tour-transfer-drop-target { background-color: #ccfbf1 !important; box-shadow: inset 0 2px #0f766e, inset 0 -2px #0f766e; }
+
+    html.light-theme #guideRosterTbody [data-roster-tone="tour"] {
+      color: #312e81 !important; background-color: #e0e7ff !important; border-color: #6366f1 !important;
+    }
+    html.light-theme #guideRosterTbody [data-roster-tone="tour"]:hover { background-color: #c7d2fe !important; }
+    html.light-theme #guideRosterTbody [data-roster-tone="fam"] {
+      color: #581c87 !important; background-color: #f3e8ff !important; border-color: #a855f7 !important;
+    }
+    html.light-theme #guideRosterTbody [data-roster-tone="fam"]:hover { background-color: #e9d5ff !important; }
+    html.light-theme #guideRosterTbody [data-roster-tone="hold"] {
+      color: #881337 !important; background-color: #ffe4e6 !important; border-color: #e11d48 !important;
+    }
+    html.light-theme #guideRosterTbody [data-roster-tone="hold"]:hover { background-color: #fecdd3 !important; }
+    html.light-theme #guideRosterTbody [data-roster-tone="occupied"] {
+      color: #334155 !important; background-color: #e2e8f0 !important; border-color: #64748b !important;
+    }
+    html.light-theme #guideRosterTbody [aria-label="Pax Not Set"] {
+      color: #78350f !important;
+      background-color: #fef3c7 !important;
+      border-radius: .25rem;
+      min-width: .8rem;
+      padding-inline: .15rem;
+      text-align: center;
+    }
+    html.light-theme #rosterVehicleSummary [data-roster-summary="active"] {
+      color: #312e81 !important; background-color: #e0e7ff !important; border-color: #818cf8 !important;
+    }
+    html.light-theme #rosterVehicleSummary [data-roster-summary="warning"] {
+      color: #78350f !important; background-color: #fef3c7 !important; border-color: #b45309 !important;
+    }
+    html.light-theme #rosterVehicleSummary [data-roster-summary="warning"][data-roster-selected] {
+      box-shadow: inset 0 0 0 1px #b45309;
+    }
+    html.light-theme #view-guides :is(button, select, input):focus-visible {
+      outline: 2px solid #4338ca;
+      outline-offset: 2px;
+    }
+  </style>
+
+  <style id="swiftDashboardLight">
+    /* Keep the photo banner a dark surface, even in Light Mode. */
+    html.light-theme #view-dashboard #dashboardHero { background-color: #0b0f19; border-color: #cbd5e1 !important; }
+    html.light-theme #view-dashboard #dashboardHero [data-hero-scrim] {
+      background-image: linear-gradient(90deg, #0b0f19 0%, rgba(11, 15, 25, .88) 42%, rgba(11, 15, 25, .70) 100%);
+    }
+    html.light-theme #view-dashboard #dashboardHero .text-white { color: #f8fafc !important; }
+    html.light-theme #view-dashboard #dashboardHero :is(.text-slate-200, .text-slate-300, .text-slate-400) { color: #e2e8f0 !important; }
+    html.light-theme #view-dashboard #dashboardHero .text-emerald-400 { color: #6ee7b7 !important; }
+    html.light-theme #view-dashboard #dashboardHero .text-amber-400 { color: #fcd34d !important; }
+    html.light-theme #view-dashboard #dashboardHero [data-hero-clock] {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #64748b !important;
+    }
+    html.light-theme #view-dashboard #dashboardHero [data-hero-clock] .text-indigo-400 { color: #c7d2fe !important; }
+    html.light-theme #view-dashboard #dashboardHero [data-hero-caption] {
+      background: #1e293b;
+      border-radius: .375rem;
+      padding: .25rem .5rem;
+    }
+    html.light-theme #view-dashboard #dashboardHero a[href="#fleetSection"] {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #e2e8f0 !important;
+    }
+    html.light-theme #view-dashboard #dashboardHero a[href="#fleetSection"]:hover { background-color: #e0e7ff !important; }
+    html.light-theme #view-dashboard #dashboardHero a[href="#fleetSection"] i { color: #334155 !important; }
+
+    html.light-theme .glass-nav [data-light-brand] {
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #4338ca, #6d28d9) !important;
+    }
+    /* Darker accents for small labels, status badges, totals, and receipt refs. */
+    html.light-theme #view-dashboard :is(.text-blue-400, .text-indigo-400, .text-indigo-300) { color: #3730a3 !important; }
+    html.light-theme #view-dashboard .text-purple-400 { color: #6b21a8 !important; }
+    html.light-theme #view-dashboard .text-cyan-400 { color: #155e75 !important; }
+    html.light-theme #view-dashboard .text-emerald-400 { color: #065f46 !important; }
+    html.light-theme #view-dashboard .text-amber-400 { color: #92400e !important; }
+    html.light-theme #view-dashboard :is(.text-rose-400, .text-red-400) { color: #9f1239 !important; }
+    html.light-theme #view-dashboard .glass-card.border-l-blue-500 { border-left-color: #2563eb !important; }
+    html.light-theme #view-dashboard .glass-card.border-l-purple-500 { border-left-color: #9333ea !important; }
+    html.light-theme #view-dashboard .glass-card.border-l-amber-500 { border-left-color: #d97706 !important; }
+    html.light-theme #view-dashboard .glass-card.border-l-emerald-500 { border-left-color: #059669 !important; }
+    html.light-theme #view-dashboard .glass-card.border-l-cyan-500 { border-left-color: #0891b2 !important; }
+    html.light-theme #view-dashboard .glass-card.border-l-rose-500 { border-left-color: #e11d48 !important; }
+
+    html.light-theme #view-dashboard button.bg-indigo-600 {
+      color: #ffffff !important;
+      background: #4338ca !important;
+    }
+    html.light-theme #view-dashboard button.bg-indigo-600:hover { background: #3730a3 !important; }
+    html.light-theme #view-dashboard :is(#viewTableBtn, #viewGridBtn).bg-slate-800 {
+      color: #3730a3 !important;
+      background-color: #e0e7ff !important;
+    }
+    html.light-theme #view-dashboard #upcomingToursRefresh,
+    html.light-theme #historyTableBody button {
+      color: #312e81 !important;
+      background-color: #eef2ff !important;
+      border: 1px solid #c7d2fe !important;
+    }
+    html.light-theme #view-dashboard #upcomingToursRefresh:hover,
+    html.light-theme #historyTableBody button:hover { background-color: #e0e7ff !important; }
+
+    html.light-theme #fleetTableBody .rounded-full.text-emerald-400,
+    html.light-theme #gridViewContainer .rounded-full.bg-emerald-600 {
+      color: #065f46 !important; background-color: #d1fae5 !important; border-color: #6ee7b7 !important;
+    }
+    html.light-theme #fleetTableBody .rounded-full.text-amber-400,
+    html.light-theme #gridViewContainer .rounded-full.bg-amber-600 {
+      color: #78350f !important; background-color: #fef3c7 !important; border-color: #fcd34d !important;
+    }
+    html.light-theme #fleetTableBody button.text-rose-400,
+    html.light-theme #view-dashboard .rounded-full.text-rose-400 {
+      color: #9f1239 !important; background-color: #ffe4e6 !important; border-color: #fda4af !important;
+    }
+    html.light-theme #fleetTableBody button.text-rose-400:hover { background-color: #fecdd3 !important; }
+    html.light-theme #dashboardUpcomingTours .text-amber-400.rounded-md,
+    html.light-theme #upcomingToursReviewCount {
+      color: #78350f !important; background-color: #fef3c7 !important;
+    }
+    html.light-theme :is(#fleetTableBody, #historyTableBody) tr,
+    html.light-theme #upcomingToursDays li { border-color: #dbe3ef !important; }
+    html.light-theme :is(#fleetTableBody, #historyTableBody) tr:hover { background-color: #eef2ff !important; }
+    html.light-theme #view-dashboard :is(button, a, input):focus-visible {
+      outline: 2px solid #4338ca;
+      outline-offset: 2px;
+    }
+    html.light-theme #view-dashboard #dashboardHero a:focus-visible { outline-color: #c7d2fe; }
   </style>
 
 </head>
@@ -184,7 +378,7 @@ input[type=number] {
   <header class="glass-nav sticky top-0 z-30 border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="bg-gradient-to-tr from-indigo-600 to-violet-500 p-2.5 rounded-2xl text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
+        <div data-light-brand class="bg-gradient-to-tr from-indigo-600 to-violet-500 p-2.5 rounded-2xl text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
           <i class="fa-solid fa-car-side text-lg"></i>
         </div>
         <div>
@@ -207,7 +401,7 @@ input[type=number] {
           </span>
         </div>
 
-        <button onclick="openModal('addCarModal')" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-lg shadow-indigo-600/30 transition active:scale-95 flex items-center gap-2">
+        <button onclick="openModal('addCarModal')" data-light-primary class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-lg shadow-indigo-600/30 transition active:scale-95 flex items-center gap-2">
           <i class="fa-solid fa-plus-circle text-sm"></i>
           <span>Add New Vehicle</span>
         </button>
@@ -279,7 +473,7 @@ input[type=number] {
       </div>
     </div>
 <!-- AI Box Navigation Tab -->
-<button type="button" onclick="openAiBoxModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-indigo-300 hover:text-white hover:bg-slate-800/60 transition border border-indigo-500/30 bg-indigo-950/30">
+<button type="button" onclick="openAiBoxModal()" data-light-ai class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-indigo-300 hover:text-white hover:bg-slate-800/60 transition border border-indigo-500/30 bg-indigo-950/30">
   <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 text-xs"></i>
   <span>AI Box</span>
 </button>
@@ -333,9 +527,9 @@ input[type=number] {
       </div>
 
       <!-- Hero Banner -->
-      <div class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl group min-h-[200px]">
+      <div id="dashboardHero" class="relative rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl group min-h-[200px]">
         <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80');"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0b0f19] via-[#0b0f19]/90 to-transparent"></div>
+        <div data-hero-scrim class="absolute inset-0 bg-gradient-to-r from-[#0b0f19] via-[#0b0f19]/90 to-transparent"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-transparent to-transparent"></div>
 
         <div class="relative z-10 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -360,12 +554,12 @@ input[type=number] {
             </div>
           </div>
           <div class="flex flex-col items-end justify-between self-stretch space-y-4">
-            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-xs font-mono font-bold text-slate-200">
+            <div data-hero-clock class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-xs font-mono font-bold text-slate-200">
               <i class="fa-regular fa-clock text-indigo-400"></i>
               <span id="heroClock">15:08</span>
               <span class="text-[10px] text-slate-400 uppercase">Sri Lanka Time</span>
             </div>
-            <p class="text-[11px] font-medium text-slate-400 italic hidden sm:block">A better journey, together.</p>
+            <p data-hero-caption class="text-[11px] font-medium text-slate-400 italic hidden sm:block">A better journey, together.</p>
           </div>
         </div>
       </div>
@@ -1016,22 +1210,33 @@ input[type=number] {
         <!-- Calendar Controls Bar -->
         <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
-            <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
-              <i class="fa-regular fa-calendar text-indigo-400 text-xs"></i>
-              <span class="text-[11px] font-semibold text-slate-400">Roster Month:</span>
-              <select id="rosterMonthSelect" onchange="renderGuideRosterCalendar()" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
-                <option value="2026-10" class="bg-slate-900">October 2026</option>
-                <option value="2026-11" class="bg-slate-900" selected>November 2026</option>
-                <option value="2026-12" class="bg-slate-900">December 2026</option>
-                <option value="2027-01" class="bg-slate-900">January 2027</option>
-                <option value="2027-02" class="bg-slate-900">February 2027</option>
-                <option value="2027-03" class="bg-slate-900">March 2027</option>
-                <option value="2027-04" class="bg-slate-900">April 2027</option>
-                <option value="2027-05" class="bg-slate-900">May 2027</option>
-                <option value="2027-06" class="bg-slate-900">June 2027</option>
+            <label for="rosterMonthSelect" class="flex items-center gap-1.5 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+              <i class="fa-regular fa-calendar text-indigo-400 text-xs" aria-hidden="true"></i>
+              <span class="text-[11px] font-semibold text-slate-400">Month:</span>
+              <select id="rosterMonthSelect" onchange="renderGuideRosterCalendar()" class="bg-transparent text-xs font-bold text-white rounded focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
+                <option value="01" class="bg-slate-900">January</option>
+                <option value="02" class="bg-slate-900">February</option>
+                <option value="03" class="bg-slate-900">March</option>
+                <option value="04" class="bg-slate-900">April</option>
+                <option value="05" class="bg-slate-900">May</option>
+                <option value="06" class="bg-slate-900">June</option>
+                <option value="07" class="bg-slate-900">July</option>
+                <option value="08" class="bg-slate-900">August</option>
+                <option value="09" class="bg-slate-900">September</option>
+                <option value="10" class="bg-slate-900">October</option>
+                <option value="11" class="bg-slate-900">November</option>
+                <option value="12" class="bg-slate-900">December</option>
               </select>
-            </div>
+            </label>
+            <label for="rosterYearSelect" class="flex items-center gap-1.5 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-semibold text-slate-400">Year:</span>
+              <select id="rosterYearSelect" onchange="renderGuideRosterCalendar()" class="bg-transparent text-xs font-bold text-white rounded focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
+              </select>
+            </label>
 
+            <button id="rosterGoToday" type="button" class="rounded-xl border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-400 hover:bg-teal-500/20 focus-visible:ring-2 focus-visible:ring-teal-400">
+              <i class="fa-solid fa-bullseye mr-1" aria-hidden="true"></i>Go to Today
+            </button>
             <div class="relative min-w-[220px]">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
               <input type="text" id="rosterSearchInput" oninput="renderGuideRosterCalendar()" placeholder="Search guide or ref no..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
@@ -1247,6 +1452,43 @@ input[type=number] {
         <p id="anexMailStatus" role="status" aria-live="polite" class="mt-4 text-sm text-slate-300"></p>
         <p id="anexMailError" role="alert" class="mt-2 text-sm text-rose-300"></p>
       </div>
+      <section class="glass-card rounded-3xl border border-slate-700 p-5 sm:p-6" id="anexOutlookPanel" aria-labelledby="anexOutlookHeading">
+        <h3 id="anexOutlookHeading" class="text-white text-base font-bold">Prepare Outlook Email</h3>
+        <p class="text-slate-400 text-sm mt-1">Download the filtered workbook, add or edit rows in Excel, and save it as an .xlsx. Enter an Anex agent name for every new passenger row.</p>
+        <form id="anexOutlookForm" class="mt-4 space-y-4">
+          <div>
+            <label for="anexEditedWorkbook" class="block text-sm font-semibold text-slate-200 mb-1.5">Upload Edited Excel</label>
+            <input id="anexEditedWorkbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="anexEditedStatus" class="max-w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer">
+            <p id="anexEditedStatus" role="status" class="mt-2 text-xs text-slate-400">Choose the edited file you plan to attach.</p>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label for="anexOutlookTo" class="text-xs font-semibold text-slate-300">To
+              <input id="anexOutlookTo" type="text" autocomplete="off" spellcheck="false" placeholder="Optional: enter email addresses" class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+            </label>
+            <label for="anexOutlookCc" class="text-xs font-semibold text-slate-300">Cc
+              <input id="anexOutlookCc" type="text" autocomplete="off" spellcheck="false" placeholder="Optional: enter email addresses" class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+            </label>
+          </div>
+          <div class="rounded-xl border border-slate-700 p-4 space-y-3">
+            <div class="flex flex-wrap items-end gap-3">
+              <label for="anexReportDate" class="text-xs font-semibold text-slate-300">Report Date
+                <input id="anexReportDate" type="date" required aria-describedby="anexSubjectPreview" class="mt-1 block rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+              </label>
+              <button id="anexCopyNote" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800 disabled:opacity-50" disabled>Copy Formatted Note</button>
+            </div>
+            <p id="anexSubjectPreview" class="text-xs text-slate-300" aria-live="polite">Select the date covered by the report.</p>
+            <div id="anexNotePreview" hidden class="rounded-lg bg-white p-3" style="color:#111827"></div>
+            <p id="anexCopyStatus" role="status" class="text-xs text-slate-400">Paste the formatted note above your existing signature in Outlook.</p>
+          </div>
+          <p id="anexOutlookError" role="alert" class="text-xs text-rose-300"></p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" id="anexOpenOutlook" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50" disabled>
+              <i class="fa-regular fa-envelope mr-1" aria-hidden="true"></i>Open Outlook
+            </button>
+            <p class="text-xs text-slate-400">In Outlook, paste the formatted note above your signature, attach the edited workbook, and review before sending.</p>
+          </div>
+        </form>
+      </section>
     </section>
 
     <!-- ==================== TAB: ROUND TOUR WIZARD ==================== -->
@@ -5585,7 +5827,7 @@ function populateGuideDropdowns() {
 
 function updateGuideKPIs() {
   const totalGuides = window.guidesData.length;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = sriLankaDateKey();
 
   const busyGuideIds = new Set(
     window.guideAssignmentsData
@@ -5656,9 +5898,13 @@ const dashboardTourDayLabel = new Intl.DateTimeFormat('en-GB', {
 let dashboardRosterStatus = 'loading';
 let dashboardLastDayKey = '';
 
-function dashboardTourWindow(now) {
+function sriLankaDateKey(now = new Date()) {
   const parts = Object.fromEntries(dashboardTourDayKey.formatToParts(now).map(part => [part.type, part.value]));
-  const today = `${parts.year}-${parts.month}-${parts.day}`;
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function dashboardTourWindow(now) {
+  const today = sriLankaDateKey(now);
   const base = new Date(today + 'T00:00:00Z');
   const days = [1, 2].map(offset => {
     const date = new Date(base);
@@ -5758,10 +6004,62 @@ function renderDashboardUpcomingTours(now = new Date()) {
   review.hidden = !needsReview;
 }
 
-window.renderGuideRosterCalendar = function() {
+let rosterYearOptionsKey = '';
+let rosterLiveMonth = '';
+let rosterLastRenderedDate = '';
+
+function syncRosterMonth(today, goToday = false) {
+  const liveMonth = today.slice(0, 7);
+  const monthSelect = document.getElementById('rosterMonthSelect');
+  const yearSelect = document.getElementById('rosterYearSelect');
+  if (!monthSelect || !yearSelect) return liveMonth;
+  const previous = `${yearSelect.value}-${monthSelect.value}`;
+  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(previous);
+  const followsToday = previous === rosterLiveMonth && rosterLiveMonth !== liveMonth;
+  const selected = goToday || !valid || followsToday ? liveMonth : previous;
+  const [year, month] = selected.split('-');
+  rosterLiveMonth = liveMonth;
+
+  // Keep the list short; selecting either edge makes more years available.
+  const currentYear = Number(liveMonth.slice(0, 4));
+  const selectedYear = Number(year);
+  const years = new Set();
+  for (let y = currentYear - 5; y <= currentYear + 5; y++) years.add(y);
+  for (let y = selectedYear - 2; y <= selectedYear + 2; y++) years.add(y);
+  const choices = Array.from(years).filter(y => y >= 1000 && y <= 9999).sort((a,b) => a-b);
+  const optionsKey = choices.join('/');
+  if (rosterYearOptionsKey !== optionsKey) {
+    yearSelect.innerHTML = choices.map(y => `<option value="${y}" class="bg-slate-900">${y}</option>`).join('');
+    rosterYearOptionsKey = optionsKey;
+  }
+  if (yearSelect.value !== year) yearSelect.value = year;
+  if (monthSelect.value !== month) monthSelect.value = month;
+  return selected;
+}
+
+function goToRosterToday() {
+  const now = new Date();
+  const today = sriLankaDateKey(now);
+  syncRosterMonth(today, true);
+  window.renderGuideRosterCalendar(now);
+  const header = document.getElementById('guideRosterThead');
+  const scroller = document.getElementById('guideRosterScroll');
+  const cell = header?.querySelector('th[aria-current="date"]');
+  if (!scroller || !cell) return;
+  const calendar = scroller.getBoundingClientRect();
+  const todayCell = cell.getBoundingClientRect();
+  const left = Math.max(calendar.left, header.querySelector('th:nth-child(2)')?.getBoundingClientRect().right ?? calendar.left);
+  const right = calendar.left + scroller.clientWidth;
+  if (right > left && (todayCell.left < left || todayCell.right > right)) {
+    scroller.scrollLeft += (todayCell.left + todayCell.right - left - right) / 2;
+  }
+}
+
+window.renderGuideRosterCalendar = function(now = new Date()) {
   const thead = document.getElementById('guideRosterThead');
   const tbody = document.getElementById('guideRosterTbody');
-  const monthVal = document.getElementById('rosterMonthSelect')?.value || '2026-11';
+  const todayStr = sriLankaDateKey(now);
+  const monthVal = syncRosterMonth(todayStr);
   const search = (document.getElementById('rosterSearchInput')?.value || '').toLowerCase().trim();
   const filterType = document.getElementById('rosterFilterType')?.value || 'ALL';
   const vehicleInput = document.getElementById('rosterVehicleType')?.value;
@@ -5775,7 +6073,7 @@ window.renderGuideRosterCalendar = function() {
   const daysInMonth = new Date(year, month, 0).getDate();
   const monthFirstDate = `${yearStr}-${monthStr}-01`;
   const monthLastDate = `${yearStr}-${monthStr}-${String(daysInMonth).padStart(2, '0')}`;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  rosterLastRenderedDate = todayStr;
 
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   let headerHtml = `<tr>
@@ -5789,9 +6087,10 @@ window.renderGuideRosterCalendar = function() {
     const dateIso = `${yearStr}-${monthStr}-${String(d).padStart(2, '0')}`;
     const isToday = (dateIso === todayStr);
 
-    headerHtml += `<th data-roster-date="${dateIso}" class="py-1.5 px-1 text-center border-r border-slate-800/80 min-w-[38px] w-[38px] ${isToday ? 'bg-indigo-600/30 text-indigo-300' : (isWeekend ? 'bg-slate-900/90 text-amber-400/80' : 'text-slate-400')}">
+    headerHtml += `<th scope="col" data-roster-date="${dateIso}"${isToday ? ' aria-current="date"' : ''}${isWeekend ? ' data-roster-weekend' : ''} class="py-1.5 px-1 text-center border-r border-slate-800/80 min-w-[38px] w-[38px] ${isToday ? '' : (isWeekend ? 'bg-slate-900/90 text-amber-400/80' : 'text-slate-400')}">
       <div class="text-[9px] font-normal opacity-75">${dayNames[dow]}</div>
       <div class="text-[11px] font-extrabold">${d}</div>
+      ${isToday ? '<div class="text-[9px] font-black uppercase">Today</div>' : ''}
     </th>`;
   }
   headerHtml += `</tr>`;
@@ -5849,7 +6148,7 @@ window.renderGuideRosterCalendar = function() {
     summary.innerHTML = '<span class="text-slate-300 font-semibold mr-1">Monthly vehicle totals</span>' +
       ROSTER_VEHICLE_CATEGORIES.map(c=>{
         const n=stats.get(c.key);
-        return `<span class="rounded-lg border px-2.5 py-1.5 ${c.key===vehicleType ? 'border-indigo-400 text-indigo-100 bg-indigo-700/35' : c.key==='UNKNOWN' ? 'border-amber-700/60 bg-amber-900/20 text-amber-200' : 'border-slate-700 bg-slate-900 text-slate-300'}">
+        return `<span data-roster-summary="${c.key==='UNKNOWN' ? 'warning' : c.key===vehicleType ? 'active' : 'normal'}"${c.key===vehicleType ? ' data-roster-selected' : ''} class="rounded-lg border px-2.5 py-1.5 ${c.key===vehicleType ? 'border-indigo-400 text-indigo-100 bg-indigo-700/35' : c.key==='UNKNOWN' ? 'border-amber-700/60 bg-amber-900/20 text-amber-200' : 'border-slate-700 bg-slate-900 text-slate-300'}">
           <strong>${c.name}</strong> · ${n.tours} ${n.tours===1?'tour':'tours'} · ${n.guides.size} ${n.guides.size===1?'guide':'guides'}
         </span>`;
       }).join('') +
@@ -5891,7 +6190,7 @@ window.renderGuideRosterCalendar = function() {
         const isStatus = rosterIsHold(activeTour);
         if (!isStatus && vehicleType!=='ALL' && categoryByAssignment.get(activeTour)!==vehicleType) {
           cellsHtml += `<td data-roster-date-cell colspan="${span}" class="p-0.5 border-r border-slate-800/80 align-middle">
-            <span title="Occupied by a tour outside the selected vehicle type" class="w-full h-7 px-2 rounded-md bg-slate-700/60 text-slate-300 border border-slate-600/40 flex items-center justify-center text-[10px] truncate">Occupied</span>
+            <span data-roster-tone="occupied" title="Occupied by a tour outside the selected vehicle type" class="w-full h-7 px-2 rounded-md bg-slate-700/60 text-slate-300 border border-slate-600/40 flex items-center justify-center text-[10px] truncate">Occupied</span>
           </td>`;
           day += span;
           continue;
@@ -5908,7 +6207,7 @@ window.renderGuideRosterCalendar = function() {
         }
 
         cellsHtml += `<td data-roster-date-cell colspan="${span}" class="p-0.5 border-r border-slate-800/80 align-middle">
-          <button type="button" onclick="openEditAssignmentModal(${activeTour.id})"
+          <button type="button" data-roster-tone="${isStatus ? 'hold' : isFam ? 'fam' : 'tour'}" onclick="openEditAssignmentModal(${activeTour.id})"
             ${isStatus ? '' : `draggable="true" data-transfer-tour-id="${activeTour.id}"`}
             title="${g.name}: ${label} (${activeTour.from_date} to ${activeTour.to_date})${paxUnset ? ' · Pax Not Set' : ''}"
             class="w-full h-7 px-2 rounded-md border text-[10px] font-bold truncate flex items-center justify-center shadow-sm transition cursor-pointer ${barClass}">
@@ -6366,17 +6665,24 @@ document.addEventListener('click', async function(e) {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+  syncRosterMonth(sriLankaDateKey());
+  document.getElementById('rosterGoToday')?.addEventListener('click', goToRosterToday);
   fetchGuidesAndRoster();
   const refresh = document.getElementById('upcomingToursRefresh');
-  if (!refresh) return;
-  refresh.addEventListener('click', async () => {
+  refresh?.addEventListener('click', async () => {
     dashboardRosterStatus = 'loading';
     renderDashboardUpcomingTours();
     await fetchGuidesAndRoster();
   });
   const refreshDay = () => {
     const now = new Date();
-    if (dashboardTourWindow(now).today !== dashboardLastDayKey) renderDashboardUpcomingTours(now);
+    const today = sriLankaDateKey(now);
+    if (today !== rosterLastRenderedDate && document.getElementById('guideRosterThead')) {
+      window.renderGuideRosterCalendar(now);
+      updateGuideKPIs();
+    } else if (today !== dashboardLastDayKey && refresh) {
+      renderDashboardUpcomingTours(now);
+    }
   };
   window.setInterval(refreshDay, 30000);
   document.addEventListener('visibilitychange', () => {
@@ -21279,6 +21585,164 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   });
 })();
 
+  </script>
+  <style>
+    html.light-theme #anexOutlookPanel #anexOpenOutlook { background-color: #4338ca !important; color: #ffffff !important; }
+    html.light-theme #anexOutlookPanel #anexOpenOutlook:not(:disabled):hover { background-color: #3730a3 !important; }
+    html.light-theme #anexCopyNote { background-color: #eef2ff !important; color: #312e81 !important; border-color: #a5b4fc !important; }
+    html.light-theme #anexOutlookError { color: #9f1239 !important; }
+    html.light-theme #view-anex-mail #anexMailChoose { background-color: #047857 !important; color: #ffffff !important; }
+    html.light-theme #view-anex-mail #anexMailDownload { background-color: #4338ca !important; color: #ffffff !important; }
+  </style>
+  <script>
+(() => {
+  'use strict';
+  const form = document.getElementById('anexOutlookForm');
+  const fileInput = document.getElementById('anexEditedWorkbook');
+  const status = document.getElementById('anexEditedStatus');
+  const error = document.getElementById('anexOutlookError');
+  const open = document.getElementById('anexOpenOutlook');
+  const toInput = document.getElementById('anexOutlookTo');
+  const ccInput = document.getElementById('anexOutlookCc');
+  const reportDate = document.getElementById('anexReportDate');
+  const subjectPreview = document.getElementById('anexSubjectPreview');
+  const notePreview = document.getElementById('anexNotePreview');
+  const copyStatus = document.getElementById('anexCopyStatus');
+  const copyNote = document.getElementById('anexCopyNote');
+  const defaultRecipients = {
+    to: [
+      'mubeen@exotic-intl.com', 'clientservice.lk@anextour.com',
+      'global.callcenter@anextour.com', 'tunay.polat@anextour.com'
+    ].join('; '),
+    cc: [
+      'rushan@exotic-intl.com', 'dananjaya@exotic-intl.com', 'shahib@exotic-intl.com',
+      'roshchyna.iryna@anextour.com', 'qualitycustomeranex@exotic-intl.com'
+    ].join('; ')
+  };
+  toInput.value = defaultRecipients.to;
+  ccInput.value = defaultRecipients.cc;
+  let checkId = 0;
+  let checkedFile = null;
+
+  function reportNote(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const normalized = new Date(date + 'T00:00:00Z');
+    if (!Number.isFinite(normalized.valueOf()) || normalized.toISOString().slice(0, 10) !== date) return null;
+    const [,month,day] = date.split('-');
+    const n = Number(day);
+    const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n % 10] || 'th');
+    const line = 'Please find attached the updated Anex Arrival & Departure Report schedule for your reference.';
+    return {
+      subject: 'RE: SRI // ' + day + '.' + month + '// Arrival // Departure',
+      html: '<div style="font-family:\'Times New Roman\',serif;font-size:12pt;color:#000000">' +
+        '<p style="margin:0 0 12pt"><strong><em>Dear Colleagues,</em></strong></p>' +
+        '<p style="margin:0"><em>' + line.replace('&', '&amp;') + '</em></p>' +
+        '<p style="margin:0;font-family:Arial,sans-serif"><strong><em>' + n + '<sup>' + suffix +
+        '</sup> Arrival &amp; Departure</em></strong></p><p style="margin:0"><br></p></div>',
+      plain: 'Dear Colleagues,\n\n' + line + '\n' + n + suffix + ' Arrival & Departure\n\n'
+    };
+  }
+
+  function refreshReportPreview() {
+    const note = reportNote(reportDate.value);
+    subjectPreview.textContent = note ? note.subject : 'Select the date covered by the report.';
+    notePreview.hidden = !note;
+    notePreview.innerHTML = note?.html || '';
+    copyNote.disabled = !note;
+    open.disabled = !checkedFile || !note;
+    copyStatus.textContent = 'Paste the formatted note above your existing signature in Outlook.';
+  }
+
+  reportDate.addEventListener('input', refreshReportPreview);
+  reportDate.addEventListener('change', refreshReportPreview);
+  copyNote.addEventListener('click', async () => {
+    const note = reportNote(reportDate.value);
+    if (!note) return;
+    try {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error();
+      const item = new ClipboardItem({
+        'text/html': new Blob([note.html], {type:'text/html'}),
+        'text/plain': new Blob([note.plain], {type:'text/plain'})
+      });
+      await navigator.clipboard.write([item]);
+      copyStatus.textContent = 'Formatted note copied. Paste it above your signature in Outlook.';
+    } catch (_) {
+      const selection = window.getSelection?.();
+      if (!selection) {
+        copyStatus.textContent = 'Select the note preview and press Ctrl+C to copy it.';
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(notePreview);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copyStatus.textContent = 'Note selected. Press Ctrl+C, then paste it above your signature in Outlook.';
+    }
+  });
+
+  function readAddresses(input, label) {
+    const addresses = input.value.trim().split(/[;,\s]+/).filter(Boolean);
+    if (addresses.some(addr => !/^[^@\s<>,;"]+@[^@\s<>,;"]+\.[^@\s<>,;"]+$/.test(addr))) {
+      throw new Error('Check the email addresses in ' + label + '. Separate addresses with a comma or semicolon.');
+    }
+    return addresses.join(';');
+  }
+
+  fileInput.addEventListener('change', async () => {
+    const request = ++checkId;
+    const file = fileInput.files?.[0];
+    checkedFile = null;
+    open.disabled = true;
+    status.textContent = 'Choose the edited file you plan to attach.';
+    error.textContent = '';
+    if (!file) return;
+    status.textContent = 'Checking the edited workbook…';
+    try {
+      if (!/\.xlsx$/i.test(file.name) || !file.size || file.size > 15 * 1024 * 1024) {
+        throw new Error('Choose a nonempty .xlsx workbook up to 15 MB.');
+      }
+      // Audit in memory only. Keep the workbook exactly as saved in Excel.
+      const result = await window.filterAnexWorkbook(await file.arrayBuffer());
+      if (request !== checkId) return;
+      if (result.removed) {
+        throw new Error('The workbook has ' + result.removed + ' passenger row(s) without an Anex agent name. Correct the Agent Name column and upload the revised file.');
+      }
+      if (!result.kept) throw new Error('No Anex passenger rows found in the edited workbook.');
+      checkedFile = file;
+      status.textContent = file.name + ' · ' + result.kept + ' Anex row(s) checked. Attach this file in Outlook.';
+      open.disabled = !reportNote(reportDate.value);
+    } catch (problem) {
+      if (request !== checkId) return;
+      status.textContent = 'No edited workbook is ready.';
+      error.textContent = problem?.message || 'Could not check this workbook.';
+      fileInput.value = '';
+    }
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    error.textContent = '';
+    if (!checkedFile || fileInput.files?.[0] !== checkedFile) return;
+    try {
+      const note = reportNote(reportDate.value);
+      if (!note) {
+        error.textContent = 'Choose a valid Report Date.';
+        reportDate.focus();
+        return;
+      }
+      const to = readAddresses(toInput, 'To');
+      const cc = readAddresses(ccInput, 'Cc');
+      const link = new URL('https://outlook.office.com/mail/deeplink/compose');
+      if (to) link.searchParams.set('to', to);
+      if (cc) link.searchParams.set('cc', cc);
+      link.searchParams.set('subject', note.subject);
+      // Do not put a workbook, file name, passenger data, or mail body in the URL.
+      window.open(link.href, '_blank', 'noopener,noreferrer');
+    } catch (problem) {
+      error.textContent = problem?.message || 'Could not open Outlook.';
+    }
+  });
+})();
   </script>
 </body>
 </html>
