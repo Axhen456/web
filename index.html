@@ -1443,12 +1443,13 @@ input[type=number] {
           <i class="fa-solid fa-file-excel text-xl"></i>
         </div>
         <h3 class="text-white text-base font-bold mb-1">Upload Excel File</h3>
-        <p class="text-slate-400 text-xs mb-4">Choose an .xlsx file. The original workbook stays unchanged.</p>
-        <input id="anexMailFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+        <p class="text-slate-400 text-xs mb-4">Choose one .xlsx or select Arrival and Departure together. Workbooks stay separate and originals stay unchanged.</p>
+        <input id="anexMailFile" type="file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
         <div class="flex flex-wrap items-center justify-center gap-2">
-          <button type="button" id="anexMailChoose" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold disabled:opacity-50">Choose Excel File</button>
+          <button type="button" id="anexMailChoose" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold disabled:opacity-50">Choose Excel Files</button>
           <button type="button" id="anexMailDownload" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-50" disabled>Download Filtered Excel</button>
         </div>
+        <ul id="anexMailDownloads" class="mt-3 flex flex-wrap justify-center gap-3"></ul>
         <p id="anexMailStatus" role="status" aria-live="polite" class="mt-4 text-sm text-slate-300"></p>
         <p id="anexMailError" role="alert" class="mt-2 text-sm text-rose-300"></p>
       </div>
@@ -1457,9 +1458,9 @@ input[type=number] {
         <p class="text-slate-400 text-sm mt-1">Download the filtered workbook, add or edit rows in Excel, and save it as an .xlsx. Enter an Anex agent name for every new passenger row.</p>
         <form id="anexOutlookForm" class="mt-4 space-y-4">
           <div>
-            <label for="anexEditedWorkbook" class="block text-sm font-semibold text-slate-200 mb-1.5">Upload Edited Excel</label>
-            <input id="anexEditedWorkbook" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="anexEditedStatus" class="max-w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer">
-            <p id="anexEditedStatus" role="status" class="mt-2 text-xs text-slate-400">Choose the edited file you plan to attach.</p>
+            <label for="anexEditedWorkbook" class="block text-sm font-semibold text-slate-200 mb-1.5">Upload Edited Excel Files</label>
+            <input id="anexEditedWorkbook" type="file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="anexEditedStatus" class="max-w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer">
+            <p id="anexEditedStatus" role="status" class="mt-2 text-xs text-slate-400">Choose one edited workbook or select both files you plan to attach.</p>
           </div>
           <div class="grid gap-3 sm:grid-cols-2">
             <label for="anexOutlookTo" class="text-xs font-semibold text-slate-300">To
@@ -1483,10 +1484,11 @@ input[type=number] {
           <p id="anexOutlookError" role="alert" class="text-xs text-rose-300"></p>
           <div class="flex flex-wrap items-center gap-3">
             <button type="submit" id="anexOpenOutlook" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50" disabled>
-              <i class="fa-regular fa-envelope mr-1" aria-hidden="true"></i>Open Outlook
+              <i class="fa-regular fa-envelope mr-1" aria-hidden="true"></i>Open Desktop Outlook
             </button>
-            <p class="text-xs text-slate-400">In Outlook, paste the formatted note above your signature, attach the edited workbook, and review before sending.</p>
+            <p class="text-xs text-slate-400">In Outlook, paste the formatted note above your signature, attach the edited workbook(s), and review before sending.</p>
           </div>
+          <p class="text-xs text-slate-400">Windows opens its default mail app. Set Outlook as the default for MAILTO to use the desktop app.</p>
         </form>
       </section>
     </section>
@@ -21534,46 +21536,14 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   const input = document.getElementById('anexMailFile');
   const choose = document.getElementById('anexMailChoose');
   const download = document.getElementById('anexMailDownload');
+  const downloads = document.getElementById('anexMailDownloads');
   const status = document.getElementById('anexMailStatus');
   const error = document.getElementById('anexMailError');
   const maxFileBytes = 15 * 1024 * 1024;
-  let output = null;
+  let outputs = [];
+  let processing = false;
 
-  choose.addEventListener('click', () => input.click());
-  input.addEventListener('change', async () => {
-    const file = input.files[0];
-    if (!file) return;
-    input.value = '';
-    output = null;
-    download.disabled = true;
-    error.textContent = '';
-    status.textContent = '';
-    if (!/\.xlsx$/i.test(file.name)) { error.textContent = 'Choose an .xlsx workbook.'; return; }
-    if (file.size > maxFileBytes) { error.textContent = 'Choose an .xlsx workbook under 15 MB.'; return; }
-    choose.disabled = true;
-    status.textContent = 'Checking and filtering the workbook…';
-    try {
-      if (typeof window.filterAnexWorkbook !== 'function') throw new Error('The Excel tool could not load. Reload this page and try again.');
-      const result = await window.filterAnexWorkbook(await file.arrayBuffer());
-      if (!result.kept) {
-        status.textContent = 'No Anex passenger rows found. No file was generated.';
-        return;
-      }
-      output = {
-        bytes: result.bytes,
-        name: file.name.replace(/\.xlsx$/i, '').replace(/\s+Anex$/i, '') + ' Anex.xlsx'
-      };
-      status.textContent = result.kept + ' Anex rows kept · ' + result.removed + ' other passenger rows skipped.';
-      download.disabled = false;
-    } catch (failure) {
-      status.textContent = '';
-      error.textContent = failure?.message || 'This workbook could not be filtered.';
-    } finally {
-      choose.disabled = false;
-    }
-  });
-  download.addEventListener('click', () => {
-    if (!output) return;
+  function downloadWorkbook(output) {
     const url = URL.createObjectURL(new Blob([output.bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     const link = document.createElement('a');
     link.href = url;
@@ -21582,6 +21552,75 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  }
+
+  choose.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    if (processing) return;
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    input.value = '';
+    outputs = [];
+    download.hidden = false;
+    download.disabled = true;
+    downloads.replaceChildren();
+    error.textContent = '';
+    status.textContent = '';
+    if (files.length > 2) { error.textContent = 'Choose up to two .xlsx files: Arrival and Departure.'; return; }
+    choose.disabled = true;
+    processing = true;
+    status.textContent = 'Checking and filtering the selected workbooks…';
+    const errors = [];
+    const usedNames = new Set();
+    try {
+      for (const file of files) {
+        try {
+          if (!/\.xlsx$/i.test(file.name) || !file.size || file.size > maxFileBytes) {
+            throw new Error('Choose a nonempty .xlsx workbook up to 15 MB.');
+          }
+          if (typeof window.filterAnexWorkbook !== 'function') throw new Error('The Excel tool could not load. Reload this page and try again.');
+          const result = await window.filterAnexWorkbook(await file.arrayBuffer());
+          if (!result.kept) throw new Error('No Anex passenger rows found.');
+          const base = file.name.replace(/\.xlsx$/i, '').replace(/\s+Anex$/i, '') + ' Anex';
+          let name = base + '.xlsx';
+          for (let n = 2; usedNames.has(name.toLowerCase()); n++) name = base + ' (' + n + ').xlsx';
+          usedNames.add(name.toLowerCase());
+          outputs.push({ bytes: result.bytes, name, kept: result.kept, removed: result.removed });
+        } catch (failure) {
+          errors.push(file.name + ': ' + (failure?.message || 'This workbook could not be filtered.'));
+        }
+      }
+      if (files.length === 1 && outputs.length === 1) {
+        const result = outputs[0];
+        status.textContent = result.kept + ' Anex rows kept · ' + result.removed + ' other passenger rows skipped.';
+        download.disabled = false;
+      } else if (outputs.length) {
+        status.textContent = outputs.length + ' of ' + files.length + ' workbooks ready. Download them separately.';
+        download.hidden = true;
+        for (const output of outputs) {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800';
+          button.textContent = 'Download ' + output.name;
+          button.addEventListener('click', () => downloadWorkbook(output));
+          const counts = document.createElement('span');
+          counts.className = 'block mt-1 text-xs text-slate-400';
+          counts.textContent = output.kept + ' Anex rows kept · ' + output.removed + ' skipped';
+          item.append(button, counts);
+          downloads.append(item);
+        }
+      } else {
+        status.textContent = 'No workbook was generated.';
+      }
+      error.textContent = errors.join(' ');
+    } finally {
+      choose.disabled = false;
+      processing = false;
+    }
+  });
+  download.addEventListener('click', () => {
+    if (!download.hidden && outputs.length === 1) downloadWorkbook(outputs[0]);
   });
 })();
 
@@ -21622,7 +21661,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   toInput.value = defaultRecipients.to;
   ccInput.value = defaultRecipients.cc;
   let checkId = 0;
-  let checkedFile = null;
+  let checkedFiles = [];
 
   function reportNote(date) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
@@ -21649,7 +21688,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     notePreview.hidden = !note;
     notePreview.innerHTML = note?.html || '';
     copyNote.disabled = !note;
-    open.disabled = !checkedFile || !note;
+    open.disabled = !checkedFiles.length || !note;
     copyStatus.textContent = 'Paste the formatted note above your existing signature in Outlook.';
   }
 
@@ -21685,36 +21724,46 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     if (addresses.some(addr => !/^[^@\s<>,;"]+@[^@\s<>,;"]+\.[^@\s<>,;"]+$/.test(addr))) {
       throw new Error('Check the email addresses in ' + label + '. Separate addresses with a comma or semicolon.');
     }
-    return addresses.join(';');
+    return addresses.map(address => encodeURIComponent(address).replace('%40','@')).join(',');
   }
 
   fileInput.addEventListener('change', async () => {
     const request = ++checkId;
-    const file = fileInput.files?.[0];
-    checkedFile = null;
+    const files = Array.from(fileInput.files || []);
+    checkedFiles = [];
     open.disabled = true;
-    status.textContent = 'Choose the edited file you plan to attach.';
+    status.textContent = 'Choose the edited workbook or both files you plan to attach.';
     error.textContent = '';
-    if (!file) return;
-    status.textContent = 'Checking the edited workbook…';
+    if (!files.length) return;
+    status.textContent = 'Checking the edited workbooks…';
+    const verified = [];
     try {
-      if (!/\.xlsx$/i.test(file.name) || !file.size || file.size > 15 * 1024 * 1024) {
-        throw new Error('Choose a nonempty .xlsx workbook up to 15 MB.');
+      if (files.length > 2) throw new Error('Choose up to two .xlsx files: Arrival and Departure.');
+      for (const file of files) {
+        try {
+          if (!/\.xlsx$/i.test(file.name) || !file.size || file.size > 15 * 1024 * 1024) {
+            throw new Error('Choose a nonempty .xlsx workbook up to 15 MB.');
+          }
+          // Audit in memory only. Keep each workbook exactly as saved in Excel.
+          const result = await window.filterAnexWorkbook(await file.arrayBuffer());
+          if (request !== checkId) return;
+          if (result.removed) {
+            throw new Error(result.removed + ' passenger row(s) do not have an Anex agent name. Correct the Agent Name column and upload again.');
+          }
+          if (!result.kept) throw new Error('No Anex passenger rows found in the edited workbook.');
+          verified.push({file, kept: result.kept});
+        } catch (problem) {
+          throw new Error(file.name + ': ' + (problem?.message || 'Could not check this workbook.'));
+        }
       }
-      // Audit in memory only. Keep the workbook exactly as saved in Excel.
-      const result = await window.filterAnexWorkbook(await file.arrayBuffer());
-      if (request !== checkId) return;
-      if (result.removed) {
-        throw new Error('The workbook has ' + result.removed + ' passenger row(s) without an Anex agent name. Correct the Agent Name column and upload the revised file.');
-      }
-      if (!result.kept) throw new Error('No Anex passenger rows found in the edited workbook.');
-      checkedFile = file;
-      status.textContent = file.name + ' · ' + result.kept + ' Anex row(s) checked. Attach this file in Outlook.';
+      checkedFiles = files;
+      status.textContent = verified.map(entry => entry.file.name + ' · ' + entry.kept + ' Anex row(s) checked').join(' | ') +
+        '. Attach ' + (files.length === 1 ? 'this file' : 'both files') + ' in Outlook.';
       open.disabled = !reportNote(reportDate.value);
     } catch (problem) {
       if (request !== checkId) return;
-      status.textContent = 'No edited workbook is ready.';
-      error.textContent = problem?.message || 'Could not check this workbook.';
+      status.textContent = 'No edited workbooks are ready.';
+      error.textContent = problem?.message || 'Could not check the workbooks.';
       fileInput.value = '';
     }
   });
@@ -21722,7 +21771,9 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   form.addEventListener('submit', event => {
     event.preventDefault();
     error.textContent = '';
-    if (!checkedFile || fileInput.files?.[0] !== checkedFile) return;
+    const selected = Array.from(fileInput.files || []);
+    if (!checkedFiles.length || checkedFiles.length !== selected.length ||
+        checkedFiles.some((file, i) => file !== selected[i])) return;
     try {
       const note = reportNote(reportDate.value);
       if (!note) {
@@ -21732,12 +21783,10 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
       }
       const to = readAddresses(toInput, 'To');
       const cc = readAddresses(ccInput, 'Cc');
-      const link = new URL('https://outlook.office.com/mail/deeplink/compose');
-      if (to) link.searchParams.set('to', to);
-      if (cc) link.searchParams.set('cc', cc);
-      link.searchParams.set('subject', note.subject);
-      // Do not put a workbook, file name, passenger data, or mail body in the URL.
-      window.open(link.href, '_blank', 'noopener,noreferrer');
+      const headers = ['subject=' + encodeURIComponent(note.subject)];
+      if (cc) headers.push('cc=' + cc);
+      // Let Windows open the default mail app. Do not send, attach, or write the Outlook signature.
+      window.location.href = 'mailto:' + to + '?' + headers.join('&');
     } catch (problem) {
       error.textContent = problem?.message || 'Could not open Outlook.';
     }
