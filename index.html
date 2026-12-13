@@ -360,6 +360,130 @@ input[type=number] {
     html.light-theme #view-dashboard #dashboardHero a:focus-visible { outline-color: #c7d2fe; }
   </style>
 
+<style id="swiftResponsiveStyles">
+#swiftMobileNavToggle, #swiftRosterTouchHint { display: none; }
+
+@media screen and (max-width: 767px), screen and (max-width: 1024px) and (pointer: coarse) {
+  html { scroll-padding-top: 76px; }
+  #swiftHeaderBar, #swiftNavLinks, main.max-w-7xl {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 12px;
+  }
+  #swiftHeaderBar { min-height: 62px; gap: 6px; padding-block: 8px; }
+  #swiftHeaderBar > :first-child { min-width: 0; gap: 7px; }
+  #swiftHeaderBar [data-light-brand] { padding: 8px; flex-shrink: 0; }
+  #swiftHeaderBar > :first-child p { display: none; }
+  #swiftHeaderBar > :first-child span:first-child { white-space: nowrap; font-size: 0.95rem; }
+  #swiftHeaderActions { margin-left: auto; gap: 4px; }
+  #swiftHeaderActions > button, #swiftMobileNavToggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; min-width: 44px; padding: 6px;
+  }
+  #swiftHeaderActions > button[data-light-primary] span { display: none; }
+  #swiftMobileNavToggle {
+    flex: none; border: 1px solid #475569; border-radius: 12px;
+    background: #1e293b; color: #f1f5f9; font-size: 1.2rem;
+  }
+  html.light-theme #swiftMobileNavToggle { color: #1e293b; background: #fff; border-color: #cbd5e1; }
+  #swiftNavPanel:not([data-open]) { display: none; }
+  #swiftNavPanel {
+    max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px);
+    overflow-y: auto; overscroll-behavior-y: contain;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #swiftNavLinks { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+  #swiftNavLinks button:not(.hidden), #swiftNavLinks a {
+    min-height: 44px; text-align: left;
+  }
+  #swiftNavLinks > button:not(.hidden),
+  #ratesDropdownContainer > button, #swiftContentToggle { width: 100%; }
+  #wizardDropdownContainer { display: flex; flex-wrap: wrap; }
+  #tabBtn-wizard { flex: 1 1 0; }
+  #wizardDropdownToggle { min-width: 44px; }
+  #wizardDropdownMenu, #ratesDropdownMenu, #swiftContentMenu {
+    position: static; width: 100%; box-shadow: none; margin-block: 3px;
+  }
+  #swiftContentMenu.group-hover\:block:not([data-open]) { display: none; }
+  #swiftContentMenu[data-open] { display: block; }
+  #swiftNavLinks :focus-visible, #swiftMobileNavToggle:focus-visible {
+    outline: 2px solid #818cf8; outline-offset: -2px;
+  }
+
+  main.max-w-7xl { min-width: 0; padding-block: 14px 20px; }
+  main > [id^="view-"], main .grid > * { min-width: 0; }
+  main :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) { max-width: 100%; }
+  main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea),
+  .swift-mobile-modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    font-size: 16px; min-width: 0; max-width: 100%; box-sizing: border-box;
+  }
+  main :is(.overflow-x-auto, .overflow-auto) { max-width: 100%; min-width: 0; }
+  main .overflow-x-auto > table:not(#guideRosterMatrixTable) { min-width: 38rem; }
+  #view-dashboard > :first-child, #view-dashboard > :first-child > :first-child,
+  #fleetSection > :first-child, #view-guides > :first-child,
+  #view-guides > :first-child > :first-child > :first-child,
+  #view-wizard > :first-child > :first-child > :first-child {
+    flex-wrap: wrap;
+  }
+  #view-dashboard > :first-child, #fleetSection > :first-child { gap: 8px; }
+  #dashboardHero > .relative { padding: 16px; gap: 12px; }
+  #dashboardHero > .relative > :last-child { align-items: flex-start; }
+  #dashboardUpcomingTours :is(h3, p), #upcomingToursDays, #view-anex-mail { overflow-wrap: anywhere; }
+  #upcomingToursRefresh, #fleetSection button { min-height: 44px; }
+  #fleetSection input { min-height: 42px; }
+  #fleetSection :has(> #searchInput) { min-width: 0; flex: 1; }
+
+  #view-guides > :first-child > :last-child { width: 100%; }
+  #view-guides > :first-child > :last-child > :first-child { width: 100%; flex-wrap: wrap; }
+  #view-guides > :first-child button { min-height: 44px; }
+  #view-guides > :first-child > :last-child > :first-child > button { flex: 1 1 auto; justify-content: center; }
+  #view-guides > .grid .glass-card { padding: 10px; gap: 4px; }
+  #view-guides > .grid .glass-card > :last-child { width: 28px; height: 28px; flex-shrink: 0; }
+  #guideSubView-calendar > :first-child > :first-child { width: 100%; }
+  #guideSubView-calendar > :first-child > :first-child :is(button, select) { min-height: 36px; }
+  #guideSubView-calendar :has(> #rosterSearchInput) { width: 100%; min-width: 0; }
+  #rosterSearchInput { min-height: 44px; }
+  #swiftRosterDesktopHint { display: none; }
+  #swiftRosterTouchHint { display: inline; }
+  #guideRosterScroll { max-height: 65vh; max-height: 65dvh; overscroll-behavior-x: contain; isolation: isolate; }
+  #guideRosterThead tr > :first-child, #guideRosterTbody tr[data-transfer-guide-id] > :first-child { display: none; }
+  #guideRosterThead tr > :nth-child(2), #guideRosterTbody tr[data-transfer-guide-id] > :nth-child(2) {
+    left: 0; width: 106px; min-width: 106px; max-width: 106px; padding-inline: 8px;
+    background-color: #020617;
+  }
+  html.light-theme #guideRosterTbody tr[data-transfer-guide-id] > :nth-child(2),
+  html.light-theme #guideRosterThead tr > :nth-child(2) { background-color: #f1f5f9 !important; }
+  #guideRosterThead th[data-roster-date] { min-width: 58px; width: 58px; }
+  #guideRosterTbody :is(button[data-roster-tone], span[data-roster-tone], td[data-roster-date-cell]) { height: 44px; }
+  #guideRosterTbody button[data-roster-tone] { padding-inline: 4px; font-size: 11px; }
+  #guideRosterTbody td[data-roster-date-cell][onclick] > span { opacity: .55; }
+
+  #view-anex-mail button, #view-wizard button { min-height: 44px; }
+  #anexOutlookPanel, #wizUploadBox, #view-anex-mail > .glass-card { padding: 14px; }
+  #anexOutlookForm input[type="date"] { width: 100%; }
+  #anexMailDownloads > li, #anexMailDownloads a { max-width: 100%; white-space: normal; }
+  .swift-mobile-modal {
+    padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+  .swift-mobile-modal > :first-child {
+    min-width: 0; max-width: 100%; max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    margin-block: 0; overflow: auto; overscroll-behavior: contain; padding: 14px;
+  }
+  .swift-mobile-modal :is(button, select) { min-height: 40px; }
+  .swift-mobile-modal .grid-cols-3:not(.sm\:grid-cols-3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swift-mobile-modal .grid > * { min-width: 0; }
+}
+
+@media screen and (max-width: 540px) {
+  #swiftHeaderActions > :first-child { display: none; }
+  #swiftHeaderBar > :first-child span:nth-child(2) { display: none; }
+}
+@media screen and (max-width: 355px) {
+  #swiftHeaderBar { padding-inline: 8px; }
+  #swiftHeaderBar [data-light-brand] { display: none; }
+}
+</style>
 </head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
@@ -375,8 +499,8 @@ input[type=number] {
   </div>
 
   <!-- Main Header -->
-  <header class="glass-nav sticky top-0 z-30 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
+  <header id="swiftHeader" class="glass-nav sticky top-0 z-30 border-b border-slate-800/80">
+    <div id="swiftHeaderBar" class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div data-light-brand class="bg-gradient-to-tr from-indigo-600 to-violet-500 p-2.5 rounded-2xl text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
           <i class="fa-solid fa-car-side text-lg"></i>
@@ -390,7 +514,7 @@ input[type=number] {
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div id="swiftHeaderActions" class="flex items-center gap-3">
         <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 px-3.5 py-1.5 rounded-xl">
           <div class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold">
             <i class="fa-solid fa-user"></i>
@@ -401,7 +525,7 @@ input[type=number] {
           </span>
         </div>
 
-        <button onclick="openModal('addCarModal')" data-light-primary class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-lg shadow-indigo-600/30 transition active:scale-95 flex items-center gap-2">
+        <button onclick="openModal('addCarModal')" aria-label="Add New Vehicle" data-light-primary class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-lg shadow-indigo-600/30 transition active:scale-95 flex items-center gap-2">
           <i class="fa-solid fa-plus-circle text-sm"></i>
           <span>Add New Vehicle</span>
         </button>
@@ -412,11 +536,12 @@ input[type=number] {
           <i class="fa-solid fa-right-from-bracket text-sm"></i>
         </button>
       </div>
+      <button type="button" id="swiftMobileNavToggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="swiftNavPanel"><span aria-hidden="true">☰</span></button>
     </div>
 
     <!-- NAVIGATION TABS -->
-    <div class="border-t border-slate-800/80 bg-slate-950/40">
-      <div class="max-w-7xl mx-auto px-6 py-2 flex items-center gap-1.5 overflow-visible text-xs font-semibold text-slate-400">
+    <div id="swiftNavPanel" class="border-t border-slate-800/80 bg-slate-950/40">
+      <div id="swiftNavLinks" class="max-w-7xl mx-auto px-6 py-2 flex items-center gap-1.5 overflow-visible text-xs font-semibold text-slate-400">
         <button onclick="switchTab('dashboard')" id="tabBtn-dashboard" class="px-4 py-1.5 rounded-full bg-white text-slate-950 font-bold shadow-sm transition">
           Dashboard
         </button>
@@ -432,11 +557,11 @@ input[type=number] {
 
         <!-- Content Dropdown -->
         <div class="relative group">
-          <button class="px-3 py-1.5 rounded-full hover:text-white flex items-center gap-1.5 transition">
+          <button type="button" id="swiftContentToggle" class="px-3 py-1.5 rounded-full hover:text-white flex items-center gap-1.5 transition">
             <span>Content</span>
             <i class="fa-solid fa-angle-down text-[10px] text-slate-500"></i>
           </button>
-          <div class="hidden group-hover:block absolute top-full left-0 w-44 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl p-2 z-50">
+          <div id="swiftContentMenu" class="hidden group-hover:block absolute top-full left-0 w-44 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl p-2 z-50">
             <a href="javascript:void(0)" onclick="openVehicleGalleryModal()" class="block px-3 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 text-xs">
   Vehicle Gallery
 </a>
@@ -1265,7 +1390,8 @@ input[type=number] {
             <span class="flex items-center gap-1.5 text-indigo-300"><span class="w-3 h-3 rounded bg-indigo-600/80 border border-indigo-400"></span> Tour Ref</span>
             <span class="flex items-center gap-1.5 text-purple-300"><span class="w-3 h-3 rounded bg-purple-600/80 border border-purple-400"></span> FAM Tour</span>
             <span class="flex items-center gap-1.5 text-rose-300"><span class="w-3 h-3 rounded bg-rose-600/70 border border-rose-400"></span> Busy / Hold</span>
-            <span class="text-slate-500 italic">Click an empty day to assign a tour, or drag a tour to another guide within its dates.</span>
+            <span id="swiftRosterDesktopHint" class="text-slate-500 italic">Click an empty day to assign a tour, or drag a tour to another guide within its dates.</span>
+            <span id="swiftRosterTouchHint" class="text-slate-500">Swipe for dates. Tap a tour to edit or change its guide.</span>
             <span id="rosterDragHint" class="text-emerald-300" role="status" aria-live="polite"></span>
           </div>
         </div>
@@ -1399,7 +1525,7 @@ input[type=number] {
         </table>
       </div>
       <!-- Add Partner Popup Modal -->
-    <div id="addPartnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="addPartnerModal" class="hidden fixed inset-0 swift-mobile-modal z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <h3 class="text-sm font-bold text-white">Add New Partner</h3>
@@ -1504,7 +1630,7 @@ input[type=number] {
               <i class="fa-solid fa-filter mr-1"></i> Auto-Skip Existing Refs
             </span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Upload your single-sheet office export (.xlsx / .csv) to skip already-entered tours and assign new tours directly to guides</p>
+          <p class="text-xs text-slate-400 mt-0.5">Upload an office export or monthly allocation workbook to find new tours and assign them to guides.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -1530,8 +1656,8 @@ input[type=number] {
         <div>
           <h3 class="text-base font-bold text-white">Upload Pending Tours Excel Sheet</h3>
           <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-            Click to browse or drag & drop your single-sheet <span class="text-emerald-400 font-semibold">.xlsx / .xls / .csv</span> file here.
-            Existing Reference Numbers in your system will be skipped automatically.
+            Click to browse or drag & drop your <span class="text-emerald-400 font-semibold">.xlsx / .xls / .csv</span> file here.
+            Existing system references are skipped. All tour sheets in the workbook are checked.
           </p>
         </div>
         <div class="pt-1">
@@ -1540,6 +1666,8 @@ input[type=number] {
           </span>
         </div>
       </div>
+
+      <p id="wizImportStatus" role="status" class="text-sm text-slate-300"></p>
 
       <!-- Summary Strip (Visible after file upload) -->
       <div id="wizStatsStrip" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -1577,7 +1705,6 @@ input[type=number] {
           <select id="wizStatusFilter" onchange="window.renderWizardTable()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer">
             <option value="NEW_ONLY" selected>New Tours Only (Skip Existing)</option>
             <option value="NEW_UNASSIGNED">New Tours — Unassigned / Pending Guide</option>
-            <option value="ALL_ROWS">All Rows in Sheet (Show Existing Too)</option>
           </select>
         </div>
 
@@ -1624,7 +1751,7 @@ input[type=number] {
 
 
   <!-- Edit Partner Modal -->
-<div id="editPartnerModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="editPartnerModal" class="hidden fixed inset-0 swift-mobile-modal z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-6 shadow-2xl">
     <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
       <h3 class="text-lg font-bold text-white flex items-center gap-2">
@@ -1667,7 +1794,7 @@ input[type=number] {
 
   <!-- ==================== GUIDE & ROSTER MODALS ==================== -->
   <!-- Modal 1: Add New Guide -->
-  <div id="addGuideModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="addGuideModal" class="hidden fixed inset-0 swift-mobile-modal z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -1703,7 +1830,7 @@ input[type=number] {
   </div>
 
   <!-- Modal 2: Edit Guide -->
-  <div id="editGuideModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editGuideModal" class="hidden fixed inset-0 swift-mobile-modal z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -1740,7 +1867,7 @@ input[type=number] {
   </div>
 
   <!-- Modal 3: Assign / Edit Tour Reference (With Duplicate Ref Blocker & Date Overlap Check) -->
-  <div id="assignTourModal" class="hidden fixed inset-0 z-[75] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="assignTourModal" class="hidden fixed inset-0 swift-mobile-modal z-[75] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 id="assignTourModalTitle" class="text-base font-bold text-white flex items-center gap-2">
@@ -1840,7 +1967,7 @@ input[type=number] {
   </div>
 
   <!-- MODAL: Dispatch & Rent Vehicle with Realistic Seat Map -->
-  <div id="rentModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+  <div id="rentModal" class="hidden fixed inset-0 swift-mobile-modal z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card bg-slate-900 border border-slate-700/80 rounded-3xl max-w-4xl w-full p-6 space-y-4 shadow-2xl my-6">
       
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -2109,7 +2236,7 @@ input[type=number] {
   </div>
   
   <!-- MODAL: Add Vehicle -->
-  <div id="addCarModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="addCarModal" class="hidden fixed inset-0 swift-mobile-modal z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card bg-slate-900 border border-slate-700/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2"><i class="fa-solid fa-plus-circle text-indigo-400"></i> Add New Vehicle</h3>
@@ -2140,7 +2267,7 @@ input[type=number] {
     </div>
   </div>
   <!-- MODAL: Printable Receipt -->
-  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="receiptModal" class="hidden fixed inset-0 swift-mobile-modal z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-8 shadow-2xl relative overflow-hidden" id="printableReceipt">
       <div class="flex justify-between items-start border-b border-slate-200 pb-4">
         <div>
@@ -2210,7 +2337,7 @@ input[type=number] {
           </div>
         </div>
   <!-- AI Box Modal -->
-<div id="aiBoxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+<div id="aiBoxModal" class="hidden fixed inset-0 swift-mobile-modal z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
   <div class="bg-slate-900 border border-slate-700/80 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4">
     
     <!-- Modal Header -->
@@ -2282,7 +2409,7 @@ input[type=number] {
   </div>
 </div>
  <!-- MODAL: Admin Fleet Rates & Profit Analysis -->
-<div id="ratesProfitModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+<div id="ratesProfitModal" class="hidden fixed inset-0 swift-mobile-modal z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-4xl w-full p-6 space-y-5 shadow-2xl overflow-y-auto max-h-[90vh] no-scrollbar">
     
     <!-- Modal Header -->
@@ -8265,7 +8392,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
 </script>
   <!-- Daily Tariffs Update Modal -->
-<div id="tariffModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+<div id="tariffModal" class="hidden fixed inset-0 swift-mobile-modal z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
   <div class="glass-card bg-slate-900 border border-slate-750 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-6">
     <div class="flex justify-between items-center border-b border-slate-800 pb-3">
       <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -8288,7 +8415,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
   </div>
 </div>
   <!-- ==================== ROUND TOUR WIZARD BULK ASSIGN MODAL ==================== -->
-  <div id="wizBulkAssignModal" class="hidden fixed inset-0 z-[85] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="wizBulkAssignModal" class="hidden fixed inset-0 swift-mobile-modal z-[85] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl p-6 shadow-2xl space-y-4 my-6">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div class="flex items-center gap-2.5">
@@ -8343,226 +8470,284 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     window.wizardParsedRows = [];
     window.wizardSelectedIds = new Set();
 
+    let refsReady = false, refRequest, uploadSerial = 0;
+    let sheetRows = [], duplicateCount = 0;
+    const status = (message) => {
+      const el = document.getElementById('wizImportStatus');
+      if (el) el.textContent = message;
+    };
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c =>
+      ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+
     function normalizeRefToken(raw) {
-      return String(raw || '').trim().toLowerCase().replace(/\.0$/, '');
+      return String(raw ?? '').trim().toLowerCase().replace(/\.0$/, '').replace(/\s+/g, ' ');
     }
-
     function extractAllRefTokens(raw) {
-      const cleaned = normalizeRefToken(raw);
-      if (!cleaned) return [];
-      const parts = cleaned.split(/[\/,\s-]+/).map(s => s.trim()).filter(s => s.length >= 4);
-      return Array.from(new Set([cleaned, ...parts]));
+      const ref = normalizeRefToken(raw);
+      if (!ref) return [];
+      return [...new Set([ref, ...ref.split(/[\s,;/|–—-]+/).filter(x => /^\d{4,}$/.test(x))])];
     }
-
-    function buildExistingRefSet() {
-      const set = new Set();
-      const assignments = Array.isArray(window.guideAssignmentsData) ? window.guideAssignmentsData : [];
-      assignments.forEach(a => {
-        if (String(a.ref_number || '').startsWith('STATUS-')) return;
-        extractAllRefTokens(a.ref_number).forEach(t => set.add(t));
-        extractAllRefTokens(a.display_label).forEach(t => set.add(t));
-      });
-      return set;
+    function incomingRefKey(ref) {
+      const tokens = extractAllRefTokens(ref);
+      const numeric = tokens.filter(x => /^\d{4,}$/.test(x));
+      return numeric.length ? numeric.sort().join('/') : tokens[0];
     }
-
-    window.refreshWizardExistingRefs = async function() {
-      if (typeof fetchGuidesAndRoster === 'function') {
-        await fetchGuidesAndRoster();
-      }
-      const existingSet = buildExistingRefSet();
-      const countEl = document.getElementById('wizSystemRefCount');
-      if (countEl) countEl.innerText = existingSet.size;
-
-      if (window.wizardParsedRows.length > 0) {
-        window.wizardParsedRows.forEach(row => {
-          const tokens = extractAllRefTokens(row.refNo);
-          row.isExisting = tokens.some(t => existingSet.has(t));
-          if (row.isExisting) {
-            window.wizardSelectedIds.delete(row.uid);
+    function readSystemRefs() {
+      if (refRequest) return refRequest;
+      refRequest = (async () => {
+        const result = new Set(), canonical = new Set();
+        let cursor = null;
+        while (true) {
+          let query = supabaseClient.from('guide_assignments')
+            .select('id,ref_number,display_label,entry_type').order('id', {ascending:true}).limit(250);
+          if (cursor !== null) query = query.gt('id', cursor);
+          const { data, error } = await query;
+          if (error || !Array.isArray(data)) throw new Error('Could not verify system references.');
+          if (!data.length) break;
+          const next = data.at(-1).id;
+          if (next == null || next === cursor) throw new Error('System reference sync did not finish.');
+          cursor = next;
+          for (const row of data) {
+            const ref = normalizeRefToken(row.ref_number);
+            if (ref.startsWith('status-') || /^(status|hold|busy)\b/i.test(row.entry_type || '')) continue;
+            if (ref) canonical.add(ref);
+            extractAllRefTokens(ref).forEach(t => result.add(t));
+            extractAllRefTokens(row.display_label).filter(t => /^\d{4,}$/.test(t)).forEach(t => result.add(t));
           }
-        });
-        window.renderWizardTable();
+        }
+        const count = document.getElementById('wizSystemRefCount');
+        if (count) count.textContent = canonical.size;
+        return result;
+      })().finally(() => { refRequest = null; });
+      return refRequest;
+    }
+
+    function rowIsInSystem(row, refs) {
+      return extractAllRefTokens(row.refNo).some(t => refs.has(t));
+    }
+    function applySystemRefs(refs, initial = false) {
+      const oldVisible = new Set(window.wizardParsedRows.map(row => row.uid));
+      window.wizardParsedRows = sheetRows.filter(row => !rowIsInSystem(row, refs));
+      const visible = new Set(window.wizardParsedRows.map(row => row.uid));
+      for (const uid of window.wizardSelectedIds) {
+        if (!visible.has(uid)) window.wizardSelectedIds.delete(uid);
+      }
+      for (const row of window.wizardParsedRows) {
+        if ((initial || !oldVisible.has(row.uid)) && !row.dateConflict) window.wizardSelectedIds.add(row.uid);
+      }
+      refsReady = true;
+      window.renderWizardTable();
+      if (sheetRows.length) {
+        const dbCount = sheetRows.length - window.wizardParsedRows.length;
+        const missingDates = window.wizardParsedRows.filter(r => !r.departure).length;
+        const conflicts = window.wizardParsedRows.filter(r => r.dateConflict).length;
+        status(`${window.wizardParsedRows.length} new tour(s). ${dbCount} already in the system skipped.` +
+          (duplicateCount ? ` ${duplicateCount} repeated sheet row(s) skipped.` : '') +
+          (missingDates ? ` ${missingDates} need a departure date before saving.` : '') +
+          (conflicts ? ` ${conflicts} have conflicting dates and must be reviewed individually.` : ''));
+      }
+    }
+    function invalidateSystemRefs() {
+      refsReady = false;
+      window.wizardParsedRows = [];
+      window.wizardSelectedIds.clear();
+      const count = document.getElementById('wizSystemRefCount');
+      if (count) count.textContent = '—';
+      window.renderWizardTable();
+    }
+    window.refreshWizardExistingRefs = async function() {
+      const run = uploadSerial;
+      try {
+        status('Checking existing tour references…');
+        const refs = await readSystemRefs();
+        if (run !== uploadSerial) return false;
+        applySystemRefs(refs);
+        if (!sheetRows.length) status('System references are up to date.');
+        return true;
+      } catch (_) {
+        if (run === uploadSerial) {
+          invalidateSystemRefs();
+          status('Could not check the database. Use Sync System Refs to try again. No tours were added.');
+        }
+        return false;
       }
     };
-
     window.initRoundTourWizard = function() {
+      if (typeof fetchGuidesAndRoster === 'function') fetchGuidesAndRoster();
       window.refreshWizardExistingRefs();
     };
 
-    function formatExcelDate(val) {
-      if (val === null || val === undefined || val === '') return '';
-      if (val instanceof Date && !isNaN(val.getTime())) {
-        const y = val.getFullYear();
-        const m = String(val.getMonth() + 1).padStart(2, '0');
-        const d = String(val.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-      if (typeof val === 'number' && val > 25000 && val < 90000) {
-        const utcDays = Math.floor(val - 25569);
-        const dateObj = new Date(utcDays * 86400 * 1000);
-        if (!isNaN(dateObj.getTime())) {
-          const y = dateObj.getUTCFullYear();
-          const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-          const d = String(dateObj.getUTCDate()).padStart(2, '0');
-          return `${y}-${m}-${d}`;
-        }
-      }
-      const s = String(val).trim();
-      const isoMatch = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-      if (isoMatch) {
-        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
-      }
-      const dmyMatch = s.match(/^(\d{1,2})[\.\/-](\d{1,2})[\.\/-](\d{4})/);
-      if (dmyMatch) {
-        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
-      }
-      return '';
-    }
-
     function cleanCellText(v) {
-      if (v === null || v === undefined) return '';
-      return String(v).replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+      return String(v ?? '').replace(/\s+/g, ' ').trim();
     }
-
-    function parseSheetRowsToTours(aoa) {
+    function dateKey(y, m, d) {
+      const dt = new Date(Date.UTC(+y, +m-1, +d));
+      if (dt.getUTCFullYear() !== +y || dt.getUTCMonth() !== +m-1 || dt.getUTCDate() !== +d) return '';
+      return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    }
+    function formatExcelDate(val, date1904) {
+      if (val instanceof Date && Number.isFinite(val.getTime())) {
+        return dateKey(val.getFullYear(), val.getMonth()+1, val.getDate());
+      }
+      if (typeof val === 'number' && val > 20000 && val < 90000) {
+        const p = XLSX.SSF.parse_date_code(val, {date1904});
+        return p ? dateKey(p.y, p.m, p.d) : '';
+      }
+      const s = cleanCellText(val);
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:$|[ T])/);
+      if (m) return dateKey(m[1], m[2], m[3]);
+      m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:$|[ T])/);
+      return m ? dateKey(m[3], m[2], m[1]) : '';
+    }
+    function formatDepartureTime(value) {
+      if (typeof value === 'number' && value >= 0 && value < 1) {
+        const minutes = Math.floor(value * 1440 + 0.00001);
+        return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
+      }
+      if (value instanceof Date && Number.isFinite(value.getTime())) {
+        return `${String(value.getHours()).padStart(2,'0')}:${String(value.getMinutes()).padStart(2,'0')}`;
+      }
+      return cleanCellText(value);
+    }
+    function headerName(v) { return cleanCellText(v).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function paxValue(v) {
+      const text = cleanCellText(v);
+      return /^\d+(?:\.0)?$/.test(text) && Number(text)>0 ? String(Number(text)) : '';
+    }
+    function parseSheetRowsToTours(aoa, date1904) {
       const parsed = [];
+      let layout = null;
       for (let i = 0; i < aoa.length; i++) {
         const row = aoa[i] || [];
-        const arrival = formatExcelDate(row[0]);
-        const rawRef = cleanCellText(row[1]).replace(/\.0$/, '');
-        if (!arrival || !rawRef || rawRef.toLowerCase().includes('refference') || rawRef.toLowerCase().includes('reference')) {
+        const headers = row.map(headerName);
+        const find = (...names) => headers.findIndex(h => names.includes(h));
+        if (find('reservationno','reservationnumber') >= 0 && find('date','arrivaldate','arrival') >= 0) {
+          layout = { reservation:true, ref:find('reservationno','reservationnumber'), arrival:find('date','arrivaldate','arrival'),
+            departure:find('departure','departuredate','depaturedate','todate','enddate'),
+            time:find('departuretime','depaturetime','deptime'),
+            guide:find('guide','guidename'), agent:find('touroperator','agent','agentname'), pax:find('totalpax','paxcount','pax'),
+            package:find('tohotel','tourpackage'), service:find('service','servicetype'), notes:[find('bookingnote'),find('transfernote')] };
+          continue;
+        }
+        if (['departure','departuredate','depaturedate'].includes(headers[2]) ||
+            (['arrivaldate','arrival','date'].includes(headers[0]) &&
+             ['ref','refno','refnumber','reference','referenceno','referencenumber','refference','refferenceno'].includes(headers[1]))) {
+          // The allocation layout has fixed first columns but three different Pax placements.
+          layout = {reservation:false, departColumn:['departure','departuredate','depaturedate'].includes(headers[2]),
+            pax:find('pax','paxcount','totalpax'), time:find('departuretime','depaturetime','deptime')};
           continue;
         }
 
-        const col2Date = formatExcelDate(row[2]);
-        let departure = '';
-        let sheetGuide = '';
-        let agent = '';
-        let pax = '';
-        let serviceType = '';
-        let place1 = '';
-        let place2 = '';
-        let transferLabel = '';
-        let transferCode = '';
-        let remarks = '';
+        const arrival = formatExcelDate(row[layout?.reservation ? layout.arrival : 0], date1904);
+        const refNo = cleanCellText(row[layout?.reservation ? layout.ref : 1]).replace(/\.0$/, '');
+        if (!arrival || !refNo || !/\d/.test(refNo)) continue;
 
-        if (col2Date) {
-          // Format with Departure column (Aug - Dec / 2027 layout)
-          departure = col2Date;
-          sheetGuide = cleanCellText(row[3]);
-          agent = cleanCellText(row[4]);
-          const col5 = cleanCellText(row[5]);
-          if (/^\d+(\.0)?$/.test(col5)) {
-            pax = String(parseInt(col5, 10));
-            serviceType = cleanCellText(row[6]);
-            place1 = cleanCellText(row[7]);
-            place2 = cleanCellText(row[8]);
-            transferLabel = cleanCellText(row[9]);
-            transferCode = cleanCellText(row[10]);
-            remarks = [cleanCellText(row[11]), cleanCellText(row[12])].filter(Boolean).join(' | ');
-          } else {
-            // Sheet without Pax column (e.g., August)
-            serviceType = col5;
-            place1 = cleanCellText(row[6]);
-            place2 = cleanCellText(row[7]);
-            transferLabel = cleanCellText(row[8]);
-            transferCode = cleanCellText(row[9]);
-            remarks = cleanCellText(row[10]);
-          }
+        let departure = '', sheetGuide = '', agent = '', pax = '', tourPackage = '', remarks = '';
+        const time = layout?.time >= 0 ? formatDepartureTime(row[layout.time]) : '';
+        if (layout?.reservation) {
+          departure = formatExcelDate(row[layout.departure], date1904);
+          sheetGuide = cleanCellText(row[layout.guide]);
+          agent = cleanCellText(row[layout.agent]);
+          pax = paxValue(row[layout.pax]);
+          tourPackage = cleanCellText(row[layout.package]) || cleanCellText(row[layout.service]);
+          remarks = layout.notes.map(n => cleanCellText(row[n])).filter(Boolean).join(' | ');
         } else {
-          // Format without Departure column (Jan - Jul layout)
-          departure = arrival;
-          agent = cleanCellText(row[2]);
-          serviceType = cleanCellText(row[3]);
-          place1 = cleanCellText(row[4]);
-          place2 = cleanCellText(row[5]);
-          transferLabel = cleanCellText(row[6]);
-          transferCode = cleanCellText(row[7]);
-          const col8 = cleanCellText(row[8]);
-          if (/^\d+(\.0)?$/.test(col8)) pax = String(parseInt(col8, 10));
-          remarks = [cleanCellText(row[9]), cleanCellText(row[10])].filter(Boolean).join(' | ');
+          departure = formatExcelDate(row[2], date1904);
+          const withDeparture = Boolean(departure || layout?.departColumn);
+          const paxAtSix = withDeparture && (layout?.pax === 5 || !!paxValue(row[5]));
+          const serviceCol = withDeparture ? (paxAtSix ? 6 : 5) : 3;
+          const service = cleanCellText(row[serviceCol]);
+          const place1 = cleanCellText(row[serviceCol + 1]);
+          const place2 = cleanCellText(row[serviceCol + 2]);
+          // Some dated tabs omit the transfer label and put the code in its place.
+          const label = cleanCellText(row[serviceCol + 3]);
+          const isCode = /^[a-z]{1,3}\s*-\s*[a-z]{1,3}$/i.test(label);
+          sheetGuide = withDeparture ? cleanCellText(row[3]) : '';
+          agent = cleanCellText(row[withDeparture ? 4 : 2]);
+          const afterCode = serviceCol + (isCode ? 4 : 5);
+          pax = (paxAtSix ? paxValue(row[5]) : '') ||
+            (layout?.pax >= 0 ? paxValue(row[layout.pax]) : '') || paxValue(row[afterCode]);
+          tourPackage = [place2, place1, isCode ? '' : label].filter(v => v && v !== 'Sri Lanka - Excursion').join(' • ') || service;
+          remarks = row.slice(afterCode, afterCode + 2).map((v, j) => {
+            const col = afterCode+j;
+            return col === layout?.time || col === layout?.pax || paxValue(v) ? '' : cleanCellText(v);
+          }).filter(Boolean).join(' | ');
         }
-
-        const tourPackage = [place2, place1, transferLabel].filter(v => v && v !== 'Sri Lanka - Excursion').join(' • ') || place2 || place1 || serviceType;
-
-        parsed.push({
-          uid: `wiz_${i}_${rawRef}`,
-          refNo: rawRef,
-          arrival: arrival,
-          departure: departure || arrival,
-          sheetGuide: sheetGuide,
-          agent: agent,
-          pax: pax,
-          serviceType: serviceType,
-          tourPackage: tourPackage,
-          transferCode: transferCode,
-          remarks: remarks,
-          isExisting: false
-        });
+        if (time) remarks = [remarks, 'Departure time: ' + time].filter(Boolean).join(' | ');
+        parsed.push({refNo, arrival, departure:departure >= arrival ? departure : '', sheetGuide, agent, pax, tourPackage, remarks, dateConflict:Boolean(departure && departure<arrival)});
       }
       return parsed;
     }
 
+    function parseWizardWorkbook(workbook) {
+      const merged = new Map();
+      const date1904 = Boolean(workbook.Workbook?.WBProps?.date1904);
+      let duplicateRows = 0, tabs = 0;
+      for (const name of workbook.SheetNames) {
+        const ws = workbook.Sheets[name];
+        if (!ws) continue;
+        const aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', blankrows:false});
+        const rows = parseSheetRowsToTours(aoa, date1904);
+        if (rows.length) tabs++;
+        for (const row of rows) {
+          const key = incomingRefKey(row.refNo);
+          const existing = merged.get(key);
+          if (!existing) {
+            row.uid = 'wiz_' + merged.size;
+            merged.set(key, row);
+            continue;
+          }
+          duplicateRows++;
+          const conflict = row.arrival !== existing.arrival ||
+            (row.departure && existing.departure && row.departure !== existing.departure);
+          existing.dateConflict ||= row.dateConflict || Boolean(conflict);
+          if (!conflict) {
+            for (const prop of ['departure','sheetGuide','agent','pax','tourPackage','remarks']) {
+              if (!existing[prop] && row[prop]) existing[prop] = row[prop];
+            }
+          }
+        }
+      }
+      return { rows:[...merged.values()], duplicateRows, tabs };
+    }
+
     async function processExcelFile(file) {
       if (!file) return;
+      const run = ++uploadSerial;
+      window.closeWizardBulkAssignModal();
+      sheetRows = [];
+      duplicateCount = 0;
+      invalidateSystemRefs();
+      const sections = ['wizStatsStrip','wizControlsBar','wizTableCard','wizClearBtn'];
+      sections.forEach(id => document.getElementById(id)?.classList.add('hidden'));
       if (typeof XLSX === 'undefined') {
-        alert('Excel library still loading. Please check internet or try again in a second.');
+        status('The Excel reader is still loading. Try again in a moment.');
         return;
       }
-
-      if (typeof fetchGuidesAndRoster === 'function' && (!window.guideAssignmentsData || window.guideAssignmentsData.length === 0)) {
-        await fetchGuidesAndRoster();
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const data = new Uint8Array(evt.target.result);
-          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const aoa = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-          const rows = parseSheetRowsToTours(aoa);
-          const existingSet = buildExistingRefSet();
-          const countEl = document.getElementById('wizSystemRefCount');
-          if (countEl) countEl.innerText = existingSet.size;
-
-          window.wizardSelectedIds.clear();
-          rows.forEach(r => {
-            const tokens = extractAllRefTokens(r.refNo);
-            r.isExisting = tokens.some(t => existingSet.has(t));
-            if (!r.isExisting) {
-              window.wizardSelectedIds.add(r.uid);
-            }
-          });
-
-          window.wizardParsedRows = rows;
-
-          const fnEl = document.getElementById('wizLoadedFileName');
-          if (fnEl) fnEl.innerText = `${file.name} (${firstSheetName})`;
-
-          document.getElementById('wizStatsStrip')?.classList.remove('hidden');
-          document.getElementById('wizControlsBar')?.classList.remove('hidden');
-          document.getElementById('wizTableCard')?.classList.remove('hidden');
-          document.getElementById('wizClearBtn')?.classList.remove('hidden');
-
-          window.renderWizardTable();
-          if (typeof showToast === 'function') {
-            const newCount = rows.filter(r => !r.isExisting).length;
-            showToast(`Loaded ${rows.length} rows — ${newCount} new tour(s) filtered!`);
-          }
-        } catch (err) {
-          console.error('Excel parse error:', err);
-          alert('Excel file එක කියවීමට නොහැකි විය: ' + (err.message || err));
+      try {
+        status('Reading file and checking for new tours…');
+        const data = new Uint8Array(await file.arrayBuffer());
+        const parsed = parseWizardWorkbook(XLSX.read(data, {type:'array', cellDates:false}));
+        if (run !== uploadSerial) return;
+        if (!parsed.rows.length) {
+          status('No valid tour rows found. Check that the file contains a reference and arrival date.');
+          return;
         }
-      };
-      reader.readAsArrayBuffer(file);
+        sheetRows = parsed.rows;
+        duplicateCount = parsed.duplicateRows;
+        const fn = document.getElementById('wizLoadedFileName');
+        if (fn) fn.textContent = `${file.name} (${parsed.tabs} sheet${parsed.tabs === 1 ? '' : 's'})`;
+        sections.forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+        await window.refreshWizardExistingRefs();
+      } catch (_) {
+        if (run === uploadSerial) status('Could not read this Excel file. Choose a valid .xlsx, .xls, or .csv file.');
+      }
     }
 
     window.handleWizardFileSelect = function(e) {
       const file = e?.target?.files?.[0];
-      processExcelFile(file);
+      if (file) e.target.value = "";
+      return processExcelFile(file);
     };
 
     window.handleWizardDragOver = function(e) {
@@ -8583,8 +8768,12 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     };
 
     window.resetWizardImport = function() {
-      window.wizardParsedRows = [];
-      window.wizardSelectedIds.clear();
+      uploadSerial++;
+      sheetRows = [];
+      duplicateCount = 0;
+      window.closeWizardBulkAssignModal();
+      invalidateSystemRefs();
+      status("");
       const inp = document.getElementById('wizExcelFileInput');
       if (inp) inp.value = '';
       document.getElementById('wizStatsStrip')?.classList.add('hidden');
@@ -8598,9 +8787,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       const q = (document.getElementById('wizSearchInput')?.value || '').toLowerCase().trim();
 
       return window.wizardParsedRows.filter(r => {
-        if (mode === 'NEW_ONLY' && r.isExisting) return false;
         if (mode === 'NEW_UNASSIGNED') {
-          if (r.isExisting) return false;
           const g = (r.sheetGuide || '').toLowerCase();
           if (g && g !== 'pending' && g !== 'tba') return false;
         }
@@ -8613,9 +8800,9 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     }
 
     function updateWizardCounts() {
-      const total = window.wizardParsedRows.length;
-      const skipped = window.wizardParsedRows.filter(r => r.isExisting).length;
-      const newCount = total - skipped;
+      const total = sheetRows.length + duplicateCount;
+      const newCount = window.wizardParsedRows.length;
+      const skipped = refsReady ? String(sheetRows.length - newCount) : '—';
       const selCount = window.wizardSelectedIds.size;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
@@ -8624,6 +8811,16 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       setTxt('wizNewRowsCount', newCount);
       setTxt('wizSelectedRowsCount', selCount);
       setTxt('wizBulkBtnCount', selCount);
+      const bulk = document.getElementById('wizBulkAssignBtn');
+      if (bulk) bulk.disabled = !refsReady || !selCount;
+      const header = document.getElementById('wizHeaderCheckbox');
+      const visible = getFilteredWizardRows().filter(r => !r.dateConflict);
+      if (header) {
+        const picked = visible.filter(r => window.wizardSelectedIds.has(r.uid)).length;
+        header.checked = visible.length > 0 && picked === visible.length;
+        header.indeterminate = picked > 0 && picked < visible.length;
+        header.disabled = !refsReady || !visible.length;
+      }
     }
 
     window.renderWizardTable = function() {
@@ -8634,33 +8831,33 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       const rows = getFilteredWizardRows();
 
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-500 text-xs">No matching tours found for this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-500 text-xs">No new tours match this filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(r => {
         const checked = window.wizardSelectedIds.has(r.uid);
-        const statusBadge = r.isExisting
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">In System</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">New Tour</span>`;
+        const statusBadge = r.dateConflict
+          ? '<span class="text-amber-400 font-bold" title="Different dates found for the same reference. Review this tour individually.">Review Dates</span>'
+          : '<span class="text-emerald-400 font-bold">New Tour</span>';
 
         const guideDisplay = r.sheetGuide
-          ? `<span class="font-semibold ${r.sheetGuide.toLowerCase() === 'pending' ? 'text-amber-400' : 'text-indigo-300'}">${r.sheetGuide}</span>`
+          ? `<span class="font-semibold ${r.sheetGuide.toLowerCase() === 'pending' ? 'text-amber-400' : 'text-indigo-300'}">${esc(r.sheetGuide)}</span>`
           : `<span class="text-slate-500 italic">Unassigned</span>`;
 
-        return `<tr class="hover:bg-slate-800/40 transition ${r.isExisting ? 'opacity-60' : ''}">
+        return `<tr class="hover:bg-slate-800/40 transition ">
           <td class="py-2.5 px-3 text-center">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.toggleWizardRowSelection('${r.uid}', this.checked)" class="rounded accent-emerald-500 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} ${r.dateConflict ? 'disabled aria-label="Review dates individually"' : 'aria-label="Select tour"'} onchange="window.toggleWizardRowSelection('${r.uid}', this.checked)" class="rounded accent-emerald-500 cursor-pointer">
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
-          <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${r.refNo}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${esc(r.refNo)}</td>
           <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.arrival}</td>
-          <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.departure}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.departure || 'Not set'}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">${guideDisplay}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-200 max-w-[160px] truncate" title="${r.agent}">${r.agent || '-'}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-200 max-w-[160px] truncate" title="${esc(r.agent)}">${esc(r.agent || '-')}</td>
           <td class="py-2.5 px-3 text-center font-bold text-cyan-400">${r.pax || '-'}</td>
-          <td class="py-2.5 px-3 max-w-[200px] truncate text-slate-300" title="${r.tourPackage}">${r.tourPackage || '-'}</td>
-          <td class="py-2.5 px-3 max-w-[220px] truncate text-slate-400" title="${r.remarks}">${r.remarks || '-'}</td>
+          <td class="py-2.5 px-3 max-w-[200px] truncate text-slate-300" title="${esc(r.tourPackage)}">${esc(r.tourPackage || '-')}</td>
+          <td class="py-2.5 px-3 max-w-[220px] truncate text-slate-400" title="${esc(r.remarks)}">${esc(r.remarks || '-')}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
             <button type="button" onclick="window.sendSingleWizardRowToAssign('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition">
               Assign Tour / Ref
@@ -8671,13 +8868,14 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     };
 
     window.toggleWizardRowSelection = function(uid, isChecked) {
+      if (!refsReady || !window.wizardParsedRows.some(row => row.uid === uid && !row.dateConflict)) return;
       if (isChecked) window.wizardSelectedIds.add(uid);
       else window.wizardSelectedIds.delete(uid);
       updateWizardCounts();
     };
 
     window.toggleSelectAllWizardRows = function(isChecked) {
-      const visible = getFilteredWizardRows();
+      const visible = getFilteredWizardRows().filter(r => !r.dateConflict);
       visible.forEach(r => {
         if (isChecked) window.wizardSelectedIds.add(r.uid);
         else window.wizardSelectedIds.delete(r.uid);
@@ -8700,9 +8898,25 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       return partial ? String(partial.id) : '';
     }
 
-    window.sendSingleWizardRowToAssign = function(uid) {
+    window.sendSingleWizardRowToAssign = async function(uid) {
       const row = window.wizardParsedRows.find(r => r.uid === uid);
-      if (!row) return;
+      if (!row || !refsReady) return;
+      const run = uploadSerial;
+      try {
+        const refs = await readSystemRefs();
+        if (run !== uploadSerial || !refsReady) return;
+        if (rowIsInSystem(row, refs)) {
+          applySystemRefs(refs);
+          alert('This reference is already in the system. The tour list was refreshed.');
+          return;
+        }
+      } catch (_) {
+        if (run === uploadSerial) {
+          invalidateSystemRefs();
+          status('Could not check the database. Use Sync System Refs to try again.');
+        }
+        return;
+      }
 
       const matchedGuideId = matchGuideIdByName(row.sheetGuide);
       if (typeof window.openAssignTourModal === 'function') {
@@ -8722,7 +8936,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         if (agentEl) agentEl.value = row.agent || '';
         if (paxEl) paxEl.value = row.pax || '';
         if (fromEl) fromEl.value = row.arrival;
-        if (toEl) toEl.value = row.departure || row.arrival;
+        if (toEl) toEl.value = row.dateConflict ? '' : row.departure;
         if (typeEl && (row.tourPackage + ' ' + row.remarks).toLowerCase().includes('fam')) {
           typeEl.value = 'FAM Tour';
         }
@@ -8734,9 +8948,10 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     };
 
     window.openWizardBulkAssignModal = function() {
-      const selectedRows = window.wizardParsedRows.filter(r => window.wizardSelectedIds.has(r.uid));
+      if (!refsReady) return;
+      const selectedRows = window.wizardParsedRows.filter(r => !r.dateConflict && window.wizardSelectedIds.has(r.uid));
       if (selectedRows.length === 0) {
-        alert('කරුණාකර අවම වශයෙන් එක් Tour එකක්වත් select කරන්න!');
+        alert('Select at least one tour first.');
         return;
       }
 
@@ -8747,7 +8962,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
       const guides = Array.isArray(window.guidesData) ? window.guidesData : [];
       const guideOptionsHtml = `<option value="">-- Skip / Assign Later --</option>` +
-        guides.map(g => `<option value="${g.id}">${g.guide_code ? '[' + g.guide_code + '] ' : ''}${g.name}</option>`).join('');
+        guides.map(g => `<option value="${g.id}">${esc(g.guide_code ? '[' + g.guide_code + '] ' : '')}${esc(g.name)}</option>`).join('');
 
       const tbody = document.getElementById('wizBulkTableBody');
       if (tbody) {
@@ -8755,10 +8970,13 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           const matchedId = matchGuideIdByName(r.sheetGuide);
           const defaultNotes = [r.tourPackage, r.remarks].filter(Boolean).join(' — ');
           return `<tr data-wiz-uid="${r.uid}">
-            <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${r.refNo}</td>
-            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-300 whitespace-nowrap">${r.arrival} → ${r.departure}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${esc(r.refNo)}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-300 whitespace-nowrap"><div>${r.arrival} → ${r.departure || 'Not set'}</div>
+              ${r.departure ? '' : `<label class="block mt-2">Departure Date
+                <input type="date" aria-label="Departure Date" class="wiz-bulk-end block mt-1 rounded border border-slate-700 bg-slate-950 px-2 py-1" min="${r.arrival}">
+              </label>`}</td>
             <td class="py-2.5 px-3 text-[11px]">
-              <div class="font-semibold text-slate-200">${r.agent || '-'}</div>
+              <div class="font-semibold text-slate-200">${esc(r.agent || '-')}</div>
               <div class="text-cyan-400">Pax: ${r.pax || '-'}</div>
             </td>
             <td class="py-2.5 px-3 min-w-[200px]">
@@ -8767,7 +8985,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
               </select>
             </td>
             <td class="py-2.5 px-3 min-w-[220px]">
-              <input type="text" class="wiz-bulk-notes w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200" value="${defaultNotes.replace(/"/g, '&quot;')}">
+              <input type="text" class="wiz-bulk-notes w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200" value="${esc(defaultNotes)}">
             </td>
           </tr>`;
         }).join('');
@@ -8796,8 +9014,9 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
     window.saveWizardBulkAssignments = async function() {
       const tbody = document.getElementById('wizBulkTableBody');
-      if (!tbody) return;
+      if (!tbody || !refsReady) return;
 
+      let needsDeparture = false;
       const trList = Array.from(tbody.querySelectorAll('tr[data-wiz-uid]'));
       const toInsert = [];
 
@@ -8806,12 +9025,16 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         const row = window.wizardParsedRows.find(r => r.uid === uid);
         const guideId = tr.querySelector('.wiz-bulk-guide-sel')?.value || '';
         const notesVal = tr.querySelector('.wiz-bulk-notes')?.value?.trim() || '';
-        if (!row || !guideId) return;
+        if (!row || row.dateConflict || !guideId) return;
 
         const guideObj = (window.guidesData || []).find(g => String(g.id) === String(guideId));
         const guideName = guideObj ? guideObj.name : 'Guide';
         const fromDate = row.arrival;
-        const toDate = row.departure || row.arrival;
+        const toDate = row.departure || tr.querySelector('.wiz-bulk-end')?.value || '';
+        if (!toDate || toDate < fromDate) {
+          needsDeparture = true;
+          return;
+        }
         const days = Math.max(1, Math.round((new Date(toDate) - new Date(fromDate)) / (1000 * 60 * 60 * 24)) + 1);
         const isFam = (row.tourPackage + ' ' + row.remarks).toLowerCase().includes('fam');
 
@@ -8830,13 +9053,29 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         });
       });
 
-      if (toInsert.length === 0) {
-        alert('කරුණාකර අවම වශයෙන් එක් Tour එකකටවත් Guide කෙනෙක් select කරන්න!');
+      if (needsDeparture) {
+        alert('Enter a valid departure date for each tour you are assigning.');
+        return;
+      }
+      if (!toInsert.length) {
+        alert('Select a guide for at least one tour.');
         return;
       }
 
       const btn = document.getElementById('wizConfirmBulkSaveBtn');
-      if (btn) { btn.disabled = true; btn.innerText = 'Saving...'; }
+      if (btn?.disabled) return;
+      if (btn) { btn.disabled = true; btn.innerText = 'Checking references…'; }
+      try {
+        const refs = await readSystemRefs();
+        if (!refsReady || !document.getElementById('wizBulkAssignModal')?.classList.contains('flex')) return;
+        const alreadyAdded = toInsert.some(r => rowIsInSystem({refNo:r.ref_number}, refs));
+        if (alreadyAdded) {
+          window.closeWizardBulkAssignModal();
+          applySystemRefs(refs);
+          alert('A selected reference is already in the system. Review the refreshed list before saving.');
+          return;
+        }
+        if (btn) btn.innerText = 'Saving…';
 
       let { error } = await supabaseClient.from('guide_assignments').insert(toInsert);
       if (error && (error.message.includes('agent_name') || error.message.includes('pax_count') || error.message.includes('column'))) {
@@ -8845,13 +9084,8 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         error = retry.error;
       }
 
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Confirm & Save All to Roster';
-      }
-
       if (error) {
-        alert('Save කිරීමේදී දෝෂයක් ඇති විය: ' + error.message);
+        alert('Could not save the selected tours: ' + error.message);
         return;
       }
 
@@ -8860,12 +9094,21 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       if (typeof showToast === 'function') {
         showToast(`${toInsert.length} tour(s) assigned to Roster successfully!`);
       }
+      if (typeof fetchGuidesAndRoster === 'function') fetchGuidesAndRoster();
+      } catch (_) {
+        alert('Could not verify or save the selected tours. Sync System Refs before trying again.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Confirm & Save All to Roster';
+        }
+      }
     };
   })();
   </script>
 
   <!-- ==================== GUIDE TOURS WHATSAPP SENDER MODAL ==================== -->
-  <div id="guideWhatsAppModal" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="guideWhatsAppModal" class="hidden fixed inset-0 swift-mobile-modal z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div id="guideWaCard" class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-2xl p-6 shadow-2xl space-y-4 my-6">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div class="flex items-center gap-2.5">
@@ -8943,7 +9186,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
 
   <!-- ==================== EXOTIC HOLIDAYS SHOPPING LIST MODAL ==================== -->
-  <div id="shoppingListModal" class="hidden fixed inset-0 z-[85] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="shoppingListModal" class="hidden fixed inset-0 swift-mobile-modal z-[85] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div id="shoppingListModalCard" class="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl p-6 shadow-2xl space-y-4 my-6">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div class="flex items-center gap-2.5">
@@ -21793,5 +22036,63 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   });
 })();
   </script>
+<script id="swiftResponsiveInteractions">
+(() => {
+  const header = document.getElementById('swiftHeader');
+  const toggle = document.getElementById('swiftMobileNavToggle');
+  const panel = document.getElementById('swiftNavPanel');
+  const contentToggle = document.getElementById('swiftContentToggle');
+  const contentMenu = document.getElementById('swiftContentMenu');
+  const media = window.matchMedia('screen and (max-width: 767px), screen and (max-width: 1024px) and (pointer: coarse)');
+  const setContent = (open) => {
+    if (media.matches) contentToggle.setAttribute('aria-expanded', String(open));
+    else contentToggle.removeAttribute('aria-expanded');
+    contentMenu.toggleAttribute('data-open', open);
+  };
+  const setPanel = (open, returnFocus = false) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.toggleAttribute('data-open', open);
+    if (!open) {
+      setContent(false);
+      if (media.matches) {
+        if (typeof closeRatesMenu === 'function') closeRatesMenu();
+        const wizardToggle = document.getElementById('wizardDropdownToggle');
+        if (wizardToggle?.getAttribute('aria-expanded') === 'true') wizardToggle.click();
+      }
+      if (returnFocus) toggle.focus();
+    }
+  };
+  toggle.addEventListener('click', () => {
+    if (media.matches) setPanel(!panel.hasAttribute('data-open'));
+  });
+  contentToggle.addEventListener('click', () => {
+    if (media.matches) setContent(!contentMenu.hasAttribute('data-open'));
+  });
+  panel.addEventListener('click', (event) => {
+    if (!media.matches) return;
+    const item = event.target.closest('button, a');
+    if (!item || item === contentToggle || item.id === 'wizardDropdownToggle' ||
+        item.matches('#ratesDropdownContainer > button')) return;
+    setPanel(false);
+    if (item.id.startsWith('tabBtn-')) window.scrollTo(0, 0);
+  });
+  document.addEventListener('click', (event) => {
+    if (media.matches && panel.hasAttribute('data-open') && !header.contains(event.target)) setPanel(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && media.matches && panel.hasAttribute('data-open')) setPanel(false, true);
+  });
+  document.getElementById('guideRosterScroll').addEventListener('dragstart', (event) => {
+    if (media.matches && event.target.closest('button[data-transfer-tour-id]')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  const onBreakpoint = () => setPanel(false);
+  if (media.addEventListener) media.addEventListener('change', onBreakpoint);
+  else media.addListener(onBreakpoint);
+  onBreakpoint();
+})();
+</script>
 </body>
 </html>
