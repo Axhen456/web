@@ -484,6 +484,11 @@ input[type=number] {
   #swiftHeaderBar [data-light-brand] { display: none; }
 }
 </style>
+<style id="wizardGuideRecStyle">
+  html.light-theme #wizRecommendGuides { color: #3730a3; background: #eef2ff; border-color: #a5b4fc; }
+  html.light-theme [data-wiz-recommendation] .text-emerald-400 { color: #047857 !important; }
+  html.light-theme [data-wiz-recommendation] .text-amber-400 { color: #92400e !important; }
+</style>
 </head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
@@ -1706,6 +1711,10 @@ input[type=number] {
             <option value="NEW_ONLY" selected>New Tours Only (Skip Existing)</option>
             <option value="NEW_UNASSIGNED">New Tours — Unassigned / Pending Guide</option>
           </select>
+          <button type="button" id="wizRecommendGuides" onclick="window.refreshWizardGuideRecommendations()" disabled
+            class="inline-flex items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-300 hover:bg-indigo-500/25 disabled:opacity-50">
+            <i class="fa-solid fa-user-check" aria-hidden="true"></i> Recommend Guides
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -1717,6 +1726,8 @@ input[type=number] {
           </button>
         </div>
       </div>
+
+      <p id="wizRecommendationStatus" role="status" class="text-xs text-slate-400" hidden></p>
 
       <!-- Filtered Tours Table -->
       <div id="wizTableCard" class="hidden glass-card rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
@@ -1732,6 +1743,7 @@ input[type=number] {
                 <th class="py-3 px-3">Arrival</th>
                 <th class="py-3 px-3">Departure</th>
                 <th class="py-3 px-3">Sheet Guide</th>
+                <th class="py-3 px-3">Recommended Guide</th>
                 <th class="py-3 px-3">Agent</th>
                 <th class="py-3 px-3 text-center">Pax</th>
                 <th class="py-3 px-3">Tour / Service</th>
@@ -8479,6 +8491,233 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c =>
       ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
+    // Local, read-only recommendation engine. A recommendation is not an assignment.
+    const GUIDE_PRIORITY = ['manjula', 'yasantha', 'janaka perera 01', 'janaka chaminda dunusinha 02', 'ranjan'];
+    const DAY_MS = 86400000;
+    function guideWords(value) {
+      return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+    }
+    function guidePriority(name) {
+      const normalized = guideWords(name);
+      return GUIDE_PRIORITY.findIndex((label, i) => normalized === label ||
+        ((i === 2 || i === 3) && normalized === label.replace(/ \d+$/, '')));
+    }
+    function guideDay(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return NaN;
+      const date = new Date(iso + 'T00:00:00Z');
+      return Number.isFinite(+date) && date.toISOString().slice(0,10) === iso ? +date / DAY_MS : NaN;
+    }
+    function guideMonths(from, to) {
+      const first = new Date(from * DAY_MS), last = new Date(to * DAY_MS);
+      return [Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1) / DAY_MS,
+        Date.UTC(last.getUTCFullYear(), last.getUTCMonth()+1, 1) / DAY_MS - 1];
+    }
+    function guideOverlap(a, b, from, to) {
+      return Math.max(0, Math.min(b,to) - Math.max(a,from) + 1);
+    }
+    function guideNameIndex(guides) {
+      const aliases = new Map();
+      const add = (name, g) => {
+        if (!name) return;
+        if (!aliases.has(name)) aliases.set(name, new Map());
+        aliases.get(name).set(String(g.id), g);
+      };
+      for (const g of guides) add(guideWords(g.name), g);
+      for (const g of guides) {
+        const name = guideWords(g.name), shorter = name.replace(/ \d+$/, '');
+        if (name !== shorter) add(shorter, g);
+      }
+      return aliases;
+    }
+    function remarkGuide(remark, names) {
+      const words = guideWords(remark);
+      if (!words) return { guide:null };
+      const hay = ' ' + words + ' ';
+      const found = [];
+      for (const [name, guides] of names) {
+        const index = hay.indexOf(' ' + name + ' ');
+        if (index < 0) continue;
+        const before = hay.slice(0,index).trim();
+        const after = hay.slice(index+name.length+1).trim();
+        // Avoid matching Janaka Perera 01 when "Janaka Perera 02" was requested.
+        if (/^\d+\b/.test(after) && !/\d$/.test(name)) continue;
+        if (/(?:do not|dont|don t|not|no|exclude|avoid|without)(?: assign| use| give| to| guide| mr| ms){0,4}$/.test(before) ||
+            /^(?:not available|cannot|cancelled|canceled|unavailable|refused)(?:\b|$)/.test(after)) {
+          found.push({name,index,guides,negative:true});
+        } else {
+          found.push({name,index,guides});
+        }
+      }
+      const broad = found.filter(x => !found.some(y => y !== x && y.index <= x.index &&
+        y.index+y.name.length >= x.index+x.name.length && y.name.length > x.name.length));
+      const matched = new Map(), excluded = new Map();
+      broad.forEach(x => x.guides.forEach((g,id)=>(x.negative ? excluded : matched).set(id,g)));
+      excluded.forEach((_,id)=>matched.delete(id));
+      if (matched.size > 1) return {guide:null, ambiguous:true, excluded};
+      return {guide:[...matched.values()][0] || null, excluded};
+    }
+    function recommendWizardGuides(rows, guides, assignments) {
+      const active = guides.filter(g => g?.id != null && guideWords(g.name) &&
+        !/^(inactive|disabled|deactivated|unavailable|resigned|retired|suspended)$/.test(guideWords(g.status)));
+      const names = guideNameIndex(guides.filter(g=>g?.id != null && guideWords(g.name)));
+      const activeIds = new Set(active.map(g=>String(g.id)));
+      const occupied = new Map(), planned = new Map();
+      const add = (map,id,slot) => {
+        const key = String(id);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(slot);
+      };
+      for (const a of assignments) {
+        const from = guideDay(a.from_date), to = guideDay(a.to_date);
+        if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) {
+          // A guide with an ambiguous calendar block should not appear available.
+          if (a.guide_id != null) add(occupied,a.guide_id,{from:-Infinity,to:Infinity,hold:true});
+          continue;
+        }
+        const cancelled = /^(cancelled|canceled|void)$/.test(guideWords(a.entry_type));
+        if (!cancelled) add(occupied,a.guide_id,{from,to,hold:/^status-/i.test(a.ref_number || '') || /\b(status|hold|busy)\b/i.test(a.entry_type || '')});
+      }
+      const inputs = rows.map((row,index)=>{
+        const remark = remarkGuide(row.remarks,names);
+        const sheetMatches = names.get(guideWords(row.sheetGuide));
+        const from = guideDay(row.arrival), end = guideDay(row.departure);
+        const sheet = sheetMatches?.size === 1 ? [...sheetMatches.values()][0] : null;
+        return {row, index, from, to:Number.isFinite(end)?end:from, provisional:!row.departure, remark, sheet};
+      });
+      inputs.sort((a,b)=>Number(a.provisional)-Number(b.provisional) ||
+        Number(Boolean(b.remark.guide))-Number(Boolean(a.remark.guide)) ||
+        Number(Boolean(b.sheet))-Number(Boolean(a.sheet)) ||
+        (a.from-b.from) || a.index-b.index);
+      const results = new Map();
+      for (const {row, from, to, provisional, remark, sheet} of inputs) {
+        const basic = {provisional, guide:null, reason:'', note:''};
+        if (row.dateConflict || !Number.isFinite(from) || !Number.isFinite(to) || to<from) {
+          results.set(row.uid,{...basic,reason:'Review dates before recommending'});
+          continue;
+        }
+        if (remark.ambiguous) {
+          results.set(row.uid,{...basic,reason:'Multiple guides named in remarks',note:'Choose the intended guide manually.'});
+          continue;
+        }
+        const requested = remark.guide || sheet;
+        const free = g => {
+          const id = String(g.id);
+          return activeIds.has(id) && !remark.excluded?.has(id) && (
+            [...(occupied.get(id)||[]), ...(planned.get(id)||[])].every(a=>!guideOverlap(a.from,a.to,from,to)));
+        };
+        const fromRemarks = !!remark.guide;
+        let guide = requested && free(requested) ? requested : null;
+        let reason = guide ? (fromRemarks ? 'From Remarks' : 'From Sheet Guide') : '';
+        let note = '';
+        if (!guide && requested) {
+          const isExcluded = remark.excluded?.has(String(requested.id));
+          note = fromRemarks
+            ? 'Remark request: ' + requested.name + ' is unavailable for these dates.'
+            : (isExcluded ? 'Sheet guide excluded in remarks.' : 'Sheet guide ' + requested.name + ' is unavailable.');
+        } else if (!guide && remark.excluded?.size) note = 'Excluded guide name(s) from remarks.';
+        if (!guide) {
+          const [monthStart, monthEnd] = guideMonths(from,to);
+          const load = (g) => {
+            const id = String(g.id), rank = guidePriority(g.name);
+            const blocks = [...(occupied.get(id)||[]), ...(planned.get(id)||[])];
+            const days = blocks.filter(x=>!x.hold).reduce((total,x)=>total+guideOverlap(x.from,x.to,monthStart,monthEnd),0);
+            return {g,rank,score:(days+to-from+1)/(rank>=0?2:1)};
+          };
+          const candidates = active.filter(free).map(load).sort((a,b)=>a.score-b.score ||
+            (a.rank<0 ? Infinity : a.rank) - (b.rank<0 ? Infinity : b.rank) ||
+            a.g.name.localeCompare(b.g.name) || String(a.g.id).localeCompare(String(b.g.id)));
+          if (candidates.length) {
+            guide = candidates[0].g;
+            reason = candidates[0].rank>=0 ? 'Priority Guide' : 'Balanced Workload';
+            if (requested) reason = 'Alternative · ' + reason;
+          }
+        }
+        if (guide) add(planned,guide.id,{from,to,hold:false});
+        results.set(row.uid,{guide,reason:reason || 'No available guide',note,provisional});
+      }
+      return results;
+    }
+
+    let wizardGuideSuggestions = new Map();
+    let recommendationRun = 0, checkingRecommendations = false;
+    function setRecommendationStatus(message) {
+      const el = document.getElementById('wizRecommendationStatus');
+      if (el) {
+        el.textContent = message;
+        el.hidden = !message;
+      }
+    }
+    function clearWizardGuideRecommendations() {
+      recommendationRun++;
+      wizardGuideSuggestions = new Map();
+      checkingRecommendations = false;
+      setRecommendationStatus('');
+    }
+    async function readWizardGuidePages(table, fields, constraints) {
+      const all = [];
+      let cursor;
+      while (true) {
+        let query = supabaseClient.from(table).select(fields).order('id',{ascending:true}).limit(250);
+        if (constraints) query = constraints(query);
+        if (cursor !== undefined) query = query.gt('id',cursor);
+        const {data,error} = await query;
+        if (error || !Array.isArray(data)) throw new Error('Roster unavailable');
+        if (!data.length) return all;
+        const next = data.at(-1).id;
+        if (next == null || next === cursor) throw new Error('Could not finish checking the roster');
+        cursor = next;
+        all.push(...data);
+      }
+    }
+    window.refreshWizardGuideRecommendations = async function() {
+      const rows = window.wizardParsedRows.slice();
+      const run = ++recommendationRun;
+      wizardGuideSuggestions = new Map();
+      checkingRecommendations = refsReady && rows.length > 0;
+      if (!checkingRecommendations) {
+        setRecommendationStatus('');
+        window.renderWizardTable();
+        return;
+      }
+      setRecommendationStatus('Checking guide availability…');
+      window.renderWizardTable();
+      try {
+        const start = Math.min(...rows.map(r=>guideDay(r.arrival)));
+        const end = Math.max(...rows.map(r=>guideDay(r.departure || r.arrival)));
+        const [lower,upper] = guideMonths(start,end);
+        const dateKey = n => new Date(n*DAY_MS).toISOString().slice(0,10);
+        const [guides,occupancy] = await Promise.all([
+          readWizardGuidePages('guides','id,name,status'),
+          readWizardGuidePages('guide_assignments','id,guide_id,from_date,to_date,entry_type,ref_number',
+            query=>query.lte('from_date',dateKey(upper)).gte('to_date',dateKey(lower)))
+        ]);
+        if (run !== recommendationRun) return;
+        wizardGuideSuggestions = recommendWizardGuides(rows,guides,occupancy);
+        const values = [...wizardGuideSuggestions.values()];
+        const verified = values.filter(s=>s.guide && !s.provisional).length;
+        const provisional = values.filter(s=>s.guide && s.provisional).length;
+        const review = values.length - verified - provisional;
+        setRecommendationStatus(`${verified} full-date suggestion(s) · ${provisional} arrival-day only · ${review} need review. Suggestions only; no guides assigned.`);
+      } catch (_) {
+        if (run !== recommendationRun) return;
+        setRecommendationStatus('Could not check guide availability. Try Recommend Guides again.');
+      } finally {
+        if (run === recommendationRun) {
+          checkingRecommendations = false;
+          window.renderWizardTable();
+        }
+      }
+    };
+    function wizardGuideSuggestionCell(row) {
+      const s = wizardGuideSuggestions.get(row.uid);
+      if (!s) return `<span class="text-slate-500">${checkingRecommendations ? 'Checking…' : '—'}</span>`;
+      const guide = s.guide ? `<div class="font-bold text-white">${esc(s.guide.name)}</div>` : '';
+      const reason = `<div class="font-semibold ${s.guide && !s.provisional ? 'text-emerald-400' : 'text-amber-400'}">${esc(s.reason)}</div>`;
+      const temporary = s.provisional && s.guide ? '<div class="text-amber-400">Provisional · arrival day only</div>' : '';
+      const note = s.note ? `<div class="mt-1 text-slate-400">${esc(s.note)}</div>` : '';
+      return guide+reason+temporary+note;
+    }
+
     function normalizeRefToken(raw) {
       return String(raw ?? '').trim().toLowerCase().replace(/\.0$/, '').replace(/\s+/g, ' ');
     }
@@ -8536,7 +8775,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         if ((initial || !oldVisible.has(row.uid)) && !row.dateConflict) window.wizardSelectedIds.add(row.uid);
       }
       refsReady = true;
-      window.renderWizardTable();
+      void window.refreshWizardGuideRecommendations();
       if (sheetRows.length) {
         const dbCount = sheetRows.length - window.wizardParsedRows.length;
         const missingDates = window.wizardParsedRows.filter(r => !r.departure).length;
@@ -8548,6 +8787,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       }
     }
     function invalidateSystemRefs() {
+      clearWizardGuideRecommendations();
       refsReady = false;
       window.wizardParsedRows = [];
       window.wizardSelectedIds.clear();
@@ -8811,6 +9051,8 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       setTxt('wizNewRowsCount', newCount);
       setTxt('wizSelectedRowsCount', selCount);
       setTxt('wizBulkBtnCount', selCount);
+      const recommend = document.getElementById('wizRecommendGuides');
+      if (recommend) recommend.disabled = !refsReady || !newCount || checkingRecommendations;
       const bulk = document.getElementById('wizBulkAssignBtn');
       if (bulk) bulk.disabled = !refsReady || !selCount;
       const header = document.getElementById('wizHeaderCheckbox');
@@ -8831,7 +9073,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       const rows = getFilteredWizardRows();
 
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-500 text-xs">No new tours match this filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-10 text-center text-slate-500 text-xs">No new tours match this filter.</td></tr>`;
         return;
       }
 
@@ -8854,6 +9096,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.arrival}</td>
           <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.departure || 'Not set'}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">${guideDisplay}</td>
+          <td class="py-2.5 px-3 min-w-[170px] max-w-[240px] leading-snug" data-wiz-recommendation>${wizardGuideSuggestionCell(r)}</td>
           <td class="py-2.5 px-3 font-medium text-slate-200 max-w-[160px] truncate" title="${esc(r.agent)}">${esc(r.agent || '-')}</td>
           <td class="py-2.5 px-3 text-center font-bold text-cyan-400">${r.pax || '-'}</td>
           <td class="py-2.5 px-3 max-w-[200px] truncate text-slate-300" title="${esc(r.tourPackage)}">${esc(r.tourPackage || '-')}</td>
