@@ -489,6 +489,92 @@ input[type=number] {
   html.light-theme [data-wiz-recommendation] .text-emerald-400 { color: #047857 !important; }
   html.light-theme [data-wiz-recommendation] .text-amber-400 { color: #92400e !important; }
 </style>
+<style id="rosterDatePickerStyle">
+  .roster-range-input { color-scheme: dark; min-width: 0; }
+  html.light-theme .roster-range-input { color-scheme: light; }
+  #guideRosterThead th.roster-cross-month-day { min-width: 54px; white-space: nowrap; }
+  html.light-theme #rosterRangeMessage { color: #92400e !important; }
+  #guideRosterThead th[data-roster-picked] { background-color: #312e81; color: #eef2ff; box-shadow: inset 0 -3px #818cf8; }
+  html.light-theme #guideRosterThead th[data-roster-picked] { background-color: #e0e7ff !important; color: #312e81 !important; box-shadow: inset 0 -3px #4f46e5; }
+  @media (max-width: 767px) { .roster-range-input { min-height: 36px; } }
+</style>
+<style id="swiftLightNavigation">
+/* Light navigation: use a pale hover without losing the persistent active tab. */
+html.light-theme #swiftNavLinks :is(button, a):is(:hover, :focus-visible, :active) {
+  background-color: #e0e7ff !important;
+  color: #312e81 !important;
+}
+html.light-theme #swiftNavLinks :is(button, a):active {
+  background-color: #c7d2fe !important;
+}
+html.light-theme #swiftNavLinks :is(button, a):focus-visible {
+  outline: 2px solid #4338ca;
+  outline-offset: 2px;
+}
+html.light-theme #swiftNavLinks button[id^="tabBtn-"].bg-white.text-slate-950,
+html.light-theme #swiftNavLinks #tabBtn-anex-mail.bg-slate-800 {
+  background-color: #4338ca !important;
+  color: #fff !important;
+}
+html.light-theme #swiftNavLinks button[id^="tabBtn-"].bg-white.text-slate-950:is(:hover, :active),
+html.light-theme #swiftNavLinks #tabBtn-anex-mail.bg-slate-800:is(:hover, :active) {
+  background-color: #3730a3 !important;
+}
+html.light-theme #swiftNavLinks :is(button[id^="tabBtn-"].bg-white.text-slate-950, #tabBtn-anex-mail.bg-slate-800) i {
+  color: #e0e7ff !important;
+}
+html.light-theme #swiftNavLinks :is(#swiftContentMenu, #ratesDropdownMenu, #wizardDropdownMenu) {
+  background-color: #fff !important;
+  border-color: #dbe3f0 !important;
+}
+html.light-theme #swiftNavLinks #wizardDropdownToggle:is([aria-expanded="true"], .text-emerald-400),
+html.light-theme #swiftNavLinks #ratesDropdownContainer:has(#ratesDropdownMenu:not(.hidden)) > button {
+  background-color: #e0e7ff !important;
+  color: #312e81 !important;
+}
+</style>
+<style id="tourReviewStyles">
+#dashboardTourReviewButton, #wizardTourReviewButton {
+  background: #78350f; color: #fff7ed; border: 1px solid #b45309;
+  border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; min-height: 36px;
+}
+html.light-theme :is(#dashboardTourReviewButton,#wizardTourReviewButton) {
+  color: #78350f; background: #fef3c7; border-color: #d97706;
+}
+#tourReviewPanel {
+  --review-bg:#0f172a; --review-card:#172338; --review-fg:#f1f5f9; --review-muted:#b6c3d7;
+  --review-border:#475569; --review-tag:#78350f; --review-tag-text:#fff7ed;
+  position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(880px,calc(100vw - 24px));
+  max-height: min(740px, calc(100dvh - 24px)); overflow:auto; padding:18px;
+  border-radius:16px; border:1px solid var(--review-border); background:var(--review-bg); color:var(--review-fg);
+}
+html.light-theme #tourReviewPanel {
+  --review-bg:#f8fafc; --review-card:#fff; --review-fg:#0f172a; --review-muted:#475569;
+  --review-border:#cbd5e1; --review-tag:#fef3c7; --review-tag-text:#78350f;
+}
+#tourReviewPanel::backdrop {background:#020617a6;}
+#tourReviewPanel .review-head {display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;}
+#tourReviewPanel :is(h2,h3,strong) {font-weight:800;}
+#tourReviewPanel h2 {font-size:19px;}
+#tourReviewPanel .review-head p, #tourReviewPanel .review-note {font-size:12px; color:var(--review-muted);}
+#tourReviewPanel .review-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+#tourReviewPanel section {border:1px solid var(--review-border); border-radius:12px; background:var(--review-card); padding:12px;}
+#tourReviewPanel ul {list-style:none; padding:0; margin:0;}
+#tourReviewPanel li {display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-top:1px solid var(--review-border); padding:10px 0;}
+#tourReviewPanel li > div {min-width:0; flex:1 1 150px; overflow-wrap:anywhere; font-size:13px;}
+#tourReviewPanel .review-tag {display:inline-block; margin:3px 4px 0 0; padding:3px 6px; border-radius:5px; font-size:11px; background:var(--review-tag); color:var(--review-tag-text);}
+#tourReviewPanel .review-button {
+  background:var(--review-bg); color:var(--review-fg); padding:7px 9px; border:1px solid var(--review-border); border-radius:8px;
+  font-size:12px; font-weight:700; min-height:36px; cursor:pointer;
+}
+:is(#tourReviewPanel .review-button,#dashboardTourReviewButton,#wizardTourReviewButton):focus-visible {outline:2px solid #818cf8;outline-offset:2px;}
+@media(max-width:700px){
+  #tourReviewPanel .review-grid {grid-template-columns:minmax(0,1fr);}
+  #tourReviewPanel .review-button,:is(#dashboardTourReviewButton,#wizardTourReviewButton) {min-height:44px;}
+}
+/* Keep the old status node for existing reminder logic, not as a second badge. */
+#upcomingToursReviewCount {display:none !important;}
+</style>
 </head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
@@ -704,6 +790,7 @@ input[type=number] {
             <p class="text-xs text-slate-400 mt-1">Tours starting in the next two days · Sri Lanka time</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="dashboardTourReviewButton" aria-haspopup="dialog" aria-controls="tourReviewPanel">Needs Review <span id="dashboardTourReviewCount">(0)</span></button>
             <span id="upcomingToursReviewCount" hidden class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-400"></span>
             <button id="upcomingToursRefresh" type="button" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-50">
               <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>Refresh Tours
@@ -1340,28 +1427,16 @@ input[type=number] {
         <!-- Calendar Controls Bar -->
         <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
-            <label for="rosterMonthSelect" class="flex items-center gap-1.5 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
-              <i class="fa-regular fa-calendar text-indigo-400 text-xs" aria-hidden="true"></i>
-              <span class="text-[11px] font-semibold text-slate-400">Month:</span>
-              <select id="rosterMonthSelect" onchange="renderGuideRosterCalendar()" class="bg-transparent text-xs font-bold text-white rounded focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
-                <option value="01" class="bg-slate-900">January</option>
-                <option value="02" class="bg-slate-900">February</option>
-                <option value="03" class="bg-slate-900">March</option>
-                <option value="04" class="bg-slate-900">April</option>
-                <option value="05" class="bg-slate-900">May</option>
-                <option value="06" class="bg-slate-900">June</option>
-                <option value="07" class="bg-slate-900">July</option>
-                <option value="08" class="bg-slate-900">August</option>
-                <option value="09" class="bg-slate-900">September</option>
-                <option value="10" class="bg-slate-900">October</option>
-                <option value="11" class="bg-slate-900">November</option>
-                <option value="12" class="bg-slate-900">December</option>
-              </select>
+            <label for="rosterRangeFrom" class="flex flex-wrap items-center gap-2 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-semibold text-slate-400">From Date</span>
+              <input type="date" id="rosterRangeFrom" min="1000-01-01" max="9999-12-31" aria-describedby="rosterRangeMessage"
+                class="roster-range-input bg-transparent text-xs font-bold text-white rounded focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
             </label>
-            <label for="rosterYearSelect" class="flex items-center gap-1.5 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
-              <span class="text-[11px] font-semibold text-slate-400">Year:</span>
-              <select id="rosterYearSelect" onchange="renderGuideRosterCalendar()" class="bg-transparent text-xs font-bold text-white rounded focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
-              </select>
+
+            <label for="rosterRangeTo" class="flex flex-wrap items-center gap-2 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
+              <span class="text-[11px] font-semibold text-slate-400">To Date</span>
+              <input type="date" id="rosterRangeTo" min="1000-01-01" max="9999-12-31" aria-describedby="rosterRangeMessage"
+                class="roster-range-input bg-transparent text-xs font-bold text-white rounded focus-visible:ring-2 focus-visible:ring-indigo-400 cursor-pointer">
             </label>
 
             <button id="rosterGoToday" type="button" class="rounded-xl border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-400 hover:bg-teal-500/20 focus-visible:ring-2 focus-visible:ring-teal-400">
@@ -1374,7 +1449,7 @@ input[type=number] {
 
             <select id="rosterFilterType" onchange="renderGuideRosterCalendar()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer">
               <option value="ALL">All Guides (61)</option>
-              <option value="BOOKED_MONTH">Has Tours This Month</option>
+              <option value="BOOKED_MONTH">Has Tours in Range</option>
               <option value="FREE_TODAY">Available Today</option>
             </select>
             <label class="inline-flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-300" for="rosterVehicleType">
@@ -1400,6 +1475,8 @@ input[type=number] {
             <span id="rosterDragHint" class="text-emerald-300" role="status" aria-live="polite"></span>
           </div>
         </div>
+
+        <p id="rosterRangeMessage" class="text-xs text-amber-400" role="status" hidden></p>
 
         <div id="rosterVehicleSummary" role="status" aria-live="polite" class="flex flex-wrap items-center gap-2 text-xs mb-3"></div>
 
@@ -1708,9 +1785,11 @@ input[type=number] {
           </div>
 
           <select id="wizStatusFilter" onchange="window.renderWizardTable()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer">
+            <option value="NEEDS_REVIEW">Needs Review</option>
             <option value="NEW_ONLY" selected>New Tours Only (Skip Existing)</option>
             <option value="NEW_UNASSIGNED">New Tours — Unassigned / Pending Guide</option>
           </select>
+          <button type="button" id="wizardTourReviewButton" aria-haspopup="dialog" aria-controls="tourReviewPanel">Needs Review <span id="wizardTourReviewCount">(0)</span></button>
           <button type="button" id="wizRecommendGuides" onclick="window.refreshWizardGuideRecommendations()" disabled
             class="inline-flex items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-300 hover:bg-indigo-500/25 disabled:opacity-50">
             <i class="fa-solid fa-user-check" aria-hidden="true"></i> Recommend Guides
@@ -6088,6 +6167,7 @@ function renderDashboardUpcomingTours(now = new Date()) {
   const windowDates = dashboardTourWindow(now);
   dashboardLastDayKey = windowDates.today;
   const ready = dashboardRosterStatus === 'ready';
+  window.refreshNeedsReview?.(now);
   refresh.disabled = dashboardRosterStatus === 'loading';
   status.hidden = ready;
   grid.hidden = !ready;
@@ -6145,62 +6225,101 @@ function renderDashboardUpcomingTours(now = new Date()) {
   review.hidden = !needsReview;
 }
 
-let rosterYearOptionsKey = '';
-let rosterLiveMonth = '';
+const ROSTER_DAY_MS = 86400000;
+const ROSTER_MAX_DAYS = 366;
+let rosterRange = null;
+let rosterFollowsToday = true;
+let rosterRangeDraft = false;
 let rosterLastRenderedDate = '';
 
-function syncRosterMonth(today, goToday = false) {
-  const liveMonth = today.slice(0, 7);
-  const monthSelect = document.getElementById('rosterMonthSelect');
-  const yearSelect = document.getElementById('rosterYearSelect');
-  if (!monthSelect || !yearSelect) return liveMonth;
-  const previous = `${yearSelect.value}-${monthSelect.value}`;
-  const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(previous);
-  const followsToday = previous === rosterLiveMonth && rosterLiveMonth !== liveMonth;
-  const selected = goToday || !valid || followsToday ? liveMonth : previous;
-  const [year, month] = selected.split('-');
-  rosterLiveMonth = liveMonth;
+function validRosterDate(value) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value || '')) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
+}
 
-  // Keep the list short; selecting either edge makes more years available.
-  const currentYear = Number(liveMonth.slice(0, 4));
-  const selectedYear = Number(year);
-  const years = new Set();
-  for (let y = currentYear - 5; y <= currentYear + 5; y++) years.add(y);
-  for (let y = selectedYear - 2; y <= selectedYear + 2; y++) years.add(y);
-  const choices = Array.from(years).filter(y => y >= 1000 && y <= 9999).sort((a,b) => a-b);
-  const optionsKey = choices.join('/');
-  if (rosterYearOptionsKey !== optionsKey) {
-    yearSelect.innerHTML = choices.map(y => `<option value="${y}" class="bg-slate-900">${y}</option>`).join('');
-    rosterYearOptionsKey = optionsKey;
+function rosterMonthRange(today) {
+  const [year,month] = today.slice(0,7).split('-').map(Number);
+  const last = new Date(Date.UTC(year,month,0)).getUTCDate();
+  return {from:today.slice(0,7)+'-01', to:today.slice(0,7)+'-'+String(last).padStart(2,'0')};
+}
+
+function rosterRangeMessage(text) {
+  const message = document.getElementById('rosterRangeMessage');
+  if (message) {
+    message.hidden = !text;
+    message.textContent = text;
   }
-  if (yearSelect.value !== year) yearSelect.value = year;
-  if (monthSelect.value !== month) monthSelect.value = month;
-  return selected;
+}
+
+function syncRosterRange(today, goToday = false) {
+  if (goToday) {
+    rosterFollowsToday = true;
+    rosterRangeDraft = false;
+    rosterRangeMessage('');
+  }
+  if (!rosterRange || rosterFollowsToday) rosterRange = rosterMonthRange(today);
+  if (!rosterRangeDraft) {
+    const inputs = [document.getElementById('rosterRangeFrom'), document.getElementById('rosterRangeTo')];
+    [rosterRange.from, rosterRange.to].forEach((date,i) => {
+      const input = inputs[i];
+      if (input && input.value !== date && (goToday || document.activeElement !== input)) input.value = date;
+    });
+  }
+  return rosterRange;
+}
+
+function scrollToRosterDate(date) {
+  const header = document.getElementById('guideRosterThead');
+  const scroller = document.getElementById('guideRosterScroll');
+  const cell = header?.querySelector(`th[data-roster-date="${date}"]`);
+  if (!scroller || !cell) return;
+  const calendar = scroller.getBoundingClientRect();
+  const dateCell = cell.getBoundingClientRect();
+  const left = Math.max(calendar.left, header.querySelector('th:nth-child(2)')?.getBoundingClientRect().right ?? calendar.left);
+  const right = calendar.left + scroller.clientWidth;
+  if (right > left && (dateCell.left < left || dateCell.right > right)) {
+    scroller.scrollLeft += (dateCell.left + dateCell.right - left - right) / 2;
+  }
+}
+
+function selectRosterRange() {
+  const from = document.getElementById('rosterRangeFrom')?.value;
+  const to = document.getElementById('rosterRangeTo')?.value;
+  rosterRangeDraft = true;
+  if (!validRosterDate(from) || !validRosterDate(to)) {
+    rosterRangeMessage('Select both dates. The roster still shows the previous range.');
+    return;
+  }
+  if (from > to) {
+    rosterRangeMessage('To Date must be the same as or later than From Date. The previous range is still shown.');
+    return;
+  }
+  if ((Date.parse(to) - Date.parse(from)) / ROSTER_DAY_MS + 1 > ROSTER_MAX_DAYS) {
+    rosterRangeMessage('Select a range of 366 days or fewer. The previous range is still shown.');
+    return;
+  }
+  rosterRange = {from,to};
+  rosterFollowsToday = false;
+  rosterRangeDraft = false;
+  rosterRangeMessage('');
+  window.renderGuideRosterCalendar();
+  const scroller = document.getElementById('guideRosterScroll');
+  if (scroller) scroller.scrollLeft = 0;
 }
 
 function goToRosterToday() {
-  const now = new Date();
-  const today = sriLankaDateKey(now);
-  syncRosterMonth(today, true);
+  const now = new Date(), today = sriLankaDateKey(now);
+  syncRosterRange(today, true);
   window.renderGuideRosterCalendar(now);
-  const header = document.getElementById('guideRosterThead');
-  const scroller = document.getElementById('guideRosterScroll');
-  const cell = header?.querySelector('th[aria-current="date"]');
-  if (!scroller || !cell) return;
-  const calendar = scroller.getBoundingClientRect();
-  const todayCell = cell.getBoundingClientRect();
-  const left = Math.max(calendar.left, header.querySelector('th:nth-child(2)')?.getBoundingClientRect().right ?? calendar.left);
-  const right = calendar.left + scroller.clientWidth;
-  if (right > left && (todayCell.left < left || todayCell.right > right)) {
-    scroller.scrollLeft += (todayCell.left + todayCell.right - left - right) / 2;
-  }
+  scrollToRosterDate(today);
 }
 
 window.renderGuideRosterCalendar = function(now = new Date()) {
   const thead = document.getElementById('guideRosterThead');
   const tbody = document.getElementById('guideRosterTbody');
   const todayStr = sriLankaDateKey(now);
-  const monthVal = syncRosterMonth(todayStr);
+  const {from:rangeFirstDate,to:rangeLastDate} = syncRosterRange(todayStr);
   const search = (document.getElementById('rosterSearchInput')?.value || '').toLowerCase().trim();
   const filterType = document.getElementById('rosterFilterType')?.value || 'ALL';
   const vehicleInput = document.getElementById('rosterVehicleType')?.value;
@@ -6208,12 +6327,12 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
 
   if (!thead || !tbody) return;
 
-  const [yearStr, monthStr] = monthVal.split('-');
-  const year = parseInt(yearStr, 10);
-  const month = parseInt(monthStr, 10);
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const monthFirstDate = `${yearStr}-${monthStr}-01`;
-  const monthLastDate = `${yearStr}-${monthStr}-${String(daysInMonth).padStart(2, '0')}`;
+  const startMs = Date.parse(rangeFirstDate);
+  const numberOfDays = Math.round((Date.parse(rangeLastDate) - startMs) / ROSTER_DAY_MS) + 1;
+  const dateObjects = Array.from({length:numberOfDays}, (_,i) => new Date(startMs+i*ROSTER_DAY_MS));
+  const dates = dateObjects.map(date=>date.toISOString().slice(0,10));
+  const crossMonth = rangeFirstDate.slice(0,7) !== rangeLastDate.slice(0,7);
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   rosterLastRenderedDate = todayStr;
 
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -6221,16 +6340,19 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
     <th class="sticky left-0 z-30 bg-slate-950 py-2.5 px-3 text-left text-[10px] font-bold text-slate-400 uppercase border-r border-slate-800 min-w-[46px] w-[46px] text-center">No</th>
     <th class="sticky left-[46px] z-30 bg-slate-950 py-2.5 px-3 text-left text-[10px] font-bold text-slate-300 uppercase border-r border-slate-700 min-w-[165px] w-[165px]">Guide Name</th>`;
 
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateObj = new Date(year, month - 1, d);
-    const dow = dateObj.getDay();
+  for (let i = 0; i < numberOfDays; i++) {
+    const dateObj = dateObjects[i];
+    const dow = dateObj.getUTCDay();
     const isWeekend = (dow === 0 || dow === 6);
-    const dateIso = `${yearStr}-${monthStr}-${String(d).padStart(2, '0')}`;
+    const dateIso = dates[i];
+    const dayOfMonth = dateObj.getUTCDate();
+    const dayLabel = crossMonth ? `${monthNames[dateObj.getUTCMonth()]} ${dayOfMonth}` : dayOfMonth;
     const isToday = (dateIso === todayStr);
+    const isPicked = !rosterFollowsToday && !isToday && (i === 0 || i === numberOfDays-1);
 
-    headerHtml += `<th scope="col" data-roster-date="${dateIso}"${isToday ? ' aria-current="date"' : ''}${isWeekend ? ' data-roster-weekend' : ''} class="py-1.5 px-1 text-center border-r border-slate-800/80 min-w-[38px] w-[38px] ${isToday ? '' : (isWeekend ? 'bg-slate-900/90 text-amber-400/80' : 'text-slate-400')}">
+    headerHtml += `<th scope="col" data-roster-date="${dateIso}"${isPicked ? ' data-roster-picked="true" title="Selected range boundary"' : ''}${isToday ? ' aria-current="date"' : ''}${isWeekend ? ' data-roster-weekend' : ''} class="py-1.5 px-1 text-center border-r border-slate-800/80 ${crossMonth ? "roster-cross-month-day" : "min-w-[38px] w-[38px]"} ${isToday ? '' : (isWeekend ? 'bg-slate-900/90 text-amber-400/80' : 'text-slate-400')}">
       <div class="text-[9px] font-normal opacity-75">${dayNames[dow]}</div>
-      <div class="text-[11px] font-extrabold">${d}</div>
+      <div class="text-[11px] font-extrabold">${dayLabel}</div>
       ${isToday ? '<div class="text-[9px] font-black uppercase">Today</div>' : ''}
     </th>`;
   }
@@ -6250,8 +6372,8 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
     byGuide.get(id).push(a);
     categoryByAssignment.set(a, rosterVehicleKey(a, localMeta));
   }
-  const monthAssignments = g => (byGuide.get(String(g.id)) || [])
-    .filter(a=>a.from_date && a.to_date && a.from_date<=monthLastDate && a.to_date>=monthFirstDate);
+  const rangeAssignments = g => (byGuide.get(String(g.id)) || [])
+    .filter(a=>a.from_date && a.to_date && a.from_date<=rangeLastDate && a.to_date>=rangeFirstDate);
 
   const eligibleGuides = window.guidesData.filter(g => {
     const gAssignments = byGuide.get(String(g.id)) || [];
@@ -6259,12 +6381,12 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
       (g.name || '').toLowerCase().includes(search) ||
       (g.guide_code || '').toLowerCase().includes(search) ||
       (g.phone || '').toLowerCase().includes(search) ||
-      gAssignments.some(a => (a.display_label || '').toLowerCase().includes(search) || (a.ref_number || '').toLowerCase().includes(search));
+      rangeAssignments(g).some(a => (a.display_label || '').toLowerCase().includes(search) || (a.ref_number || '').toLowerCase().includes(search));
 
     if (!matchesSearch) return false;
 
     if (filterType === 'BOOKED_MONTH') {
-      return gAssignments.some(a => a.from_date <= monthLastDate && a.to_date >= monthFirstDate);
+      return gAssignments.some(a => a.from_date <= rangeLastDate && a.to_date >= rangeFirstDate);
     }
     if (filterType === 'FREE_TODAY') {
       return !gAssignments.some(a => a.from_date <= todayStr && a.to_date >= todayStr);
@@ -6273,11 +6395,11 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
   });
 
   const stats = new Map(ROSTER_VEHICLE_CATEGORIES.map(c=>[c.key,{tours:0,guides:new Set()}]));
-  const monthRows = new Map();
+  const rangeRows = new Map();
   for (const g of eligibleGuides) {
-    const rows = monthAssignments(g);
+    const rows = rangeAssignments(g);
     const id = String(g.id);
-    monthRows.set(id,rows);
+    rangeRows.set(id,rows);
     for (const trip of rows) {
       const key = categoryByAssignment.get(trip);
       const count = stats.get(key);
@@ -6286,7 +6408,7 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
   }
   const summary = document.getElementById('rosterVehicleSummary');
   if (summary) {
-    summary.innerHTML = '<span class="text-slate-300 font-semibold mr-1">Monthly vehicle totals</span>' +
+    summary.innerHTML = '<span class="text-slate-300 font-semibold mr-1">Vehicle totals for selected dates</span>' +
       ROSTER_VEHICLE_CATEGORIES.map(c=>{
         const n=stats.get(c.key);
         return `<span data-roster-summary="${c.key==='UNKNOWN' ? 'warning' : c.key===vehicleType ? 'active' : 'normal'}"${c.key===vehicleType ? ' data-roster-selected' : ''} class="rounded-lg border px-2.5 py-1.5 ${c.key===vehicleType ? 'border-indigo-400 text-indigo-100 bg-indigo-700/35' : c.key==='UNKNOWN' ? 'border-amber-700/60 bg-amber-900/20 text-amber-200' : 'border-slate-700 bg-slate-900 text-slate-300'}">
@@ -6297,16 +6419,16 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
   }
 
   const filteredGuides = vehicleType==='ALL' ? eligibleGuides : eligibleGuides.filter(g=>
-    monthRows.get(String(g.id)).some(trip=>categoryByAssignment.get(trip)===vehicleType));
+    rangeRows.get(String(g.id)).some(trip=>categoryByAssignment.get(trip)===vehicleType));
 
   if (filteredGuides.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${daysInMonth + 2}" class="py-10 text-center text-slate-500 text-xs">No guides or tours match your filter for this month.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${numberOfDays + 2}" class="py-10 text-center text-slate-500 text-xs">No guides or tours match your filter for the selected dates.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = filteredGuides.map((g, idx) => {
-    const gAssignments = monthRows.get(String(g.id));
-    const dateAt = n => `${yearStr}-${monthStr}-${String(n).padStart(2,'0')}`;
+    const gAssignments = rangeRows.get(String(g.id));
+    const dateAt = n => dates[n-1];
     function visibleAt(date) {
       const occupying = gAssignments.filter(a=>a.from_date<=date && a.to_date>=date);
       if(vehicleType==='ALL') return occupying[0];
@@ -6316,17 +6438,13 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
 
     let cellsHtml = '';
     let day = 1;
-    while (day <= daysInMonth) {
+    while (day <= numberOfDays) {
       const currentIso = dateAt(day);
       const activeTour = visibleAt(currentIso);
 
       if (activeTour) {
-        const effEnd = activeTour.to_date > monthLastDate ? daysInMonth : parseInt(activeTour.to_date.split('-')[2], 10);
-        let span = Math.max(1, effEnd - day + 1);
-        if (vehicleType!=='ALL') {
-          span=1;
-          while(day+span<=effEnd && visibleAt(dateAt(day+span))===activeTour) span++;
-        }
+        let span = 1;
+        while (day+span <= numberOfDays && visibleAt(dateAt(day+span)) === activeTour) span++;
 
         const isStatus = rosterIsHold(activeTour);
         if (!isStatus && vehicleType!=='ALL' && categoryByAssignment.get(activeTour)!==vehicleType) {
@@ -6806,7 +6924,20 @@ document.addEventListener('click', async function(e) {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  syncRosterMonth(sriLankaDateKey());
+  syncRosterRange(sriLankaDateKey());
+  for (const id of ['rosterRangeFrom','rosterRangeTo']) {
+    const datePicker = document.getElementById(id);
+    datePicker?.addEventListener('change', selectRosterRange);
+    datePicker?.addEventListener('click', event => {
+    if (typeof datePicker.showPicker !== 'function') return;
+    try {
+      datePicker.showPicker();
+      event.preventDefault();
+    } catch (_) {
+      // The browser's native picker remains available where showPicker is restricted.
+    }
+  });
+  }
   document.getElementById('rosterGoToday')?.addEventListener('click', goToRosterToday);
   fetchGuidesAndRoster();
   const refresh = document.getElementById('upcomingToursRefresh');
@@ -9056,11 +9187,20 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       document.getElementById('wizClearBtn')?.classList.add('hidden');
     };
 
+    window.isWizardNoGuideRequest = wizardNoGuide;
+    window.wizardNeedsReviewRows = () => (window.wizardParsedRows || []).filter(row=>!wizardNoGuide(row)).map(row=>{
+      const reasons=['Not Assigned to Roster'];
+      if (row.dateConflict) reasons.push('Review Dates');
+      if (!row.departure) reasons.push('Departure Date Not Set');
+      return {date:row.arrival,end:row.departure,label:row.refNo,reasons};
+    });
+
     function getFilteredWizardRows() {
       const mode = document.getElementById('wizStatusFilter')?.value || 'NEW_ONLY';
       const q = (document.getElementById('wizSearchInput')?.value || '').toLowerCase().trim();
 
       return window.wizardParsedRows.filter(r => {
+        if (mode === 'NEEDS_REVIEW' && wizardNoGuide(r)) return false;
         if (mode === 'NEW_UNASSIGNED') {
           const g = (r.sheetGuide || '').toLowerCase();
           if (wizardNoGuide(r) || (g && g !== 'pending' && g !== 'tba' && !wizardRequiresHindi(r))) return false;
@@ -9104,6 +9244,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       if (!tbody) return;
 
       updateWizardCounts();
+      window.refreshNeedsReview?.();
       const rows = getFilteredWizardRows();
 
       if (rows.length === 0) {
@@ -22370,6 +22511,119 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   if (media.addEventListener) media.addEventListener('change', onBreakpoint);
   else media.addListener(onBreakpoint);
   onBreakpoint();
+})();
+</script>
+<dialog id="tourReviewPanel" aria-labelledby="tourReviewTitle">
+  <header class="review-head">
+    <div><h2 id="tourReviewTitle">Needs Review</h2><p>Upcoming roster issues and new tours from your current Excel upload.</p></div>
+    <form method="dialog"><button class="review-button" autofocus>Close</button></form>
+  </header>
+  <div class="review-grid">
+    <section aria-labelledby="tourReviewRosterTitle">
+      <h3 id="tourReviewRosterTitle">Roster · Today and next 2 days</h3>
+      <p id="tourReviewRosterStatus" class="review-note"></p>
+      <ul id="tourReviewRosterRows"></ul>
+    </section>
+    <section aria-labelledby="tourReviewWizardTitle">
+      <h3 id="tourReviewWizardTitle">New Excel Tours</h3>
+      <p id="tourReviewWizardStatus" class="review-note"></p>
+      <ul id="tourReviewWizardRows"></ul>
+    </section>
+  </div>
+</dialog>
+
+<script id="tourReviewScript">
+(() => {
+  'use strict';
+  const get = id=>document.getElementById(id);
+  const dialog = get('tourReviewPanel');
+  let trigger, openingAction=false;
+  const entry = (tag,text,cls) => {
+    const node=document.createElement(tag);
+    if(text) node.textContent=text;
+    if(cls) node.className=cls;
+    return node;
+  };
+  function rosterReview(now) {
+    if (dashboardRosterStatus !== 'ready') return [];
+    const windowDates = dashboardTourWindow(now);
+    const dateSet = new Set([windowDates.today,...windowDates.days.map(d=>d.key)]);
+    const names = new Map((window.guidesData||[]).map(g=>[String(g.id),String(g.name || '').trim()]));
+    let meta;
+    try {meta=JSON.parse(localStorage.getItem('crp_tour_extra_meta')||'{}');} catch(_) {}
+    const records = [];
+    for (const tour of (window.guideAssignmentsData||[])) {
+      if (!dateSet.has(tour.from_date) || rosterIsHold(tour) ||
+          /^(?:canceled|cancelled|void)\b/i.test(String(tour.status||tour.entry_type||'')) ||
+          window.isWizardNoGuideRequest?.({remarks:tour.notes,sheetGuide:tour.guide_name})) continue;
+      const guide = names.get(String(tour.guide_id)) || String(tour.guide_name||'').trim();
+      const reasons=[];
+      if(!tour.guide_id || !guide) reasons.push('Guide Not Set');
+      if (!tour.to_date) reasons.push('Departure Date Not Set');
+      else if (!validRosterDate(tour.to_date) || tour.to_date < tour.from_date) reasons.push('Review Dates');
+      if (rosterVehicleKey(tour,meta||{})==='UNKNOWN') reasons.push('Pax Not Set');
+      if(reasons.length) records.push({
+        id:tour.id,date:tour.from_date,end:tour.to_date||'',label:String(tour.display_label||tour.ref_number||'Tour'),reasons
+      });
+    }
+    return sort(records);
+  }
+  function sort(records) {
+    return records.sort((a,b)=>a.date.localeCompare(b.date)||a.label.localeCompare(b.label,undefined,{numeric:true}));
+  }
+  function action(row,wizard) {
+    openingAction=true;
+    dialog.close();
+    if (!wizard) {
+      if (typeof window.openEditAssignmentModal==='function') window.openEditAssignmentModal(row.id);
+      return;
+    }
+    window.switchTab?.('wizard');
+    const filter=get('wizStatusFilter'), search=get('wizSearchInput');
+    if(filter) filter.value='NEEDS_REVIEW';
+    if(search) search.value=row.label;
+    window.renderWizardTable?.();
+    search?.focus();
+  }
+  function fillList(id,records,wizard) {
+    const ul=get(id);ul.replaceChildren(...records.map(row=>{
+      const li=entry('li'), details=entry('div');
+      details.append(entry('strong',row.label));
+      details.append(entry('p',row.end && row.end!==row.date ? row.date+' → '+row.end : row.date,'review-note'));
+      for(const reason of row.reasons) details.append(entry('span',reason,'review-tag'));
+      const button=entry('button',wizard?'Open in Wizard':'Open Tour','review-button');
+      button.type='button';
+      button.setAttribute('aria-label',(wizard?'Open in Wizard: ':'Open tour: ')+row.label);
+      button.addEventListener('click',()=>action(row,wizard));
+      li.append(details,button);
+      return li;
+    }));
+  }
+  window.refreshNeedsReview = (now = new Date()) => {
+    const roster=rosterReview(now), wizard=sort(window.wizardNeedsReviewRows?.()||[]);
+    get('dashboardTourReviewCount').textContent='('+ (roster.length+wizard.length) +')';
+    get('wizardTourReviewCount').textContent='('+wizard.length+')';
+    if(!dialog.open) return;
+    get('tourReviewRosterStatus').textContent=dashboardRosterStatus==='loading' ? 'Loading roster…' :
+      dashboardRosterStatus==='error' ? 'Could not load roster. Use Refresh Tours on the dashboard.' :
+      roster.length ? roster.length+' tour(s) to review.' : 'No upcoming roster issues found.';
+    get('tourReviewWizardStatus').textContent=wizard.length ? wizard.length+' new tour(s) to review.' :
+      'No new tours to review. Upload an Excel file in Round Tour Wizard to check it.';
+    fillList('tourReviewRosterRows',roster,false);
+    fillList('tourReviewWizardRows',wizard,true);
+  };
+  for(const id of ['dashboardTourReviewButton','wizardTourReviewButton']) {
+    get(id)?.addEventListener('click',event=>{
+      trigger=event.currentTarget;
+      if(!dialog.open) dialog.showModal();
+      window.refreshNeedsReview();
+    });
+  }
+  dialog.addEventListener('close',()=>{
+    if(!openingAction && trigger?.getClientRects().length) trigger.focus();
+    openingAction=false;
+  });
+  window.refreshNeedsReview();
 })();
 </script>
 </body>
