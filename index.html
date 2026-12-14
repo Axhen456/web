@@ -8495,7 +8495,27 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     const GUIDE_PRIORITY = ['manjula', 'yasantha', 'janaka perera 01', 'janaka chaminda dunusinha 02', 'ranjan'];
     const DAY_MS = 86400000;
     function guideWords(value) {
-      return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+      return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+    }
+    function wizardNoGuide(row) {
+      const skip = /\b(?:no\s+need|none\s+needed|no\s+guide(?:\s+(?:needed|required))?|guide\s+not\s+(?:needed|required))\b/;
+      return row.noGuideRequested === true || skip.test(guideWords(row.sheetGuide)) || skip.test(guideWords(row.remarks));
+    }
+    function wizardGuideNeeded(row) {
+      return !wizardNoGuide(row) && !row.dateConflict;
+    }
+    function wizardRequiresHindi(row) {
+      return row.hindiRequested === true || /\b(?:indian|hindi)\b/.test(guideWords(row.sheetGuide)) ||
+        /(?:^|\s)(?:hindi|\u0939\u093f\u0902\u0926\u0940|\u0939\u093f\u0928\u094d\u0926\u0940)(?=\s|$)/u.test(guideWords(row.remarks));
+    }
+    function listedHindi(guide) {
+      const languages = guideWords(guide.language);
+      return /(?:^|\s)(?:hindi|हिंदी|हिन्दी)(?=\s|$)/u.test(languages) &&
+        !/\b(?:no|not|non|without)\s+hindi\b/.test(languages);
+    }
+    function wizardGuideRecord(guide) {
+      return guide?.id != null && !!guideWords(guide.name) &&
+        !/^(?:pending|tba|tbc|unassigned|no need|no guide|indian|indian guide|hindi|hindi guide|none|n a)$/.test(guideWords(guide.name));
     }
     function guidePriority(name) {
       const normalized = guideWords(name);
@@ -8557,9 +8577,10 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       return {guide:[...matched.values()][0] || null, excluded};
     }
     function recommendWizardGuides(rows, guides, assignments) {
-      const active = guides.filter(g => g?.id != null && guideWords(g.name) &&
+      const directory = guides.filter(wizardGuideRecord);
+      const active = directory.filter(g =>
         !/^(inactive|disabled|deactivated|unavailable|resigned|retired|suspended)$/.test(guideWords(g.status)));
-      const names = guideNameIndex(guides.filter(g=>g?.id != null && guideWords(g.name)));
+      const names = guideNameIndex(directory);
       const activeIds = new Set(active.map(g=>String(g.id)));
       const occupied = new Map(), planned = new Map();
       const add = (map,id,slot) => {
@@ -8591,6 +8612,11 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       const results = new Map();
       for (const {row, from, to, provisional, remark, sheet} of inputs) {
         const basic = {provisional, guide:null, reason:'', note:''};
+        if (wizardNoGuide(row)) {
+          results.set(row.uid,{...basic,reason:'No Guide Needed',notNeeded:true,provisional:false});
+          continue;
+        }
+        const hindiOnly = wizardRequiresHindi(row);
         if (row.dateConflict || !Number.isFinite(from) || !Number.isFinite(to) || to<from) {
           results.set(row.uid,{...basic,reason:'Review dates before recommending'});
           continue;
@@ -8602,7 +8628,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         const requested = remark.guide || sheet;
         const free = g => {
           const id = String(g.id);
-          return activeIds.has(id) && !remark.excluded?.has(id) && (
+          return activeIds.has(id) && (!hindiOnly || listedHindi(g)) && !remark.excluded?.has(id) && (
             [...(occupied.get(id)||[]), ...(planned.get(id)||[])].every(a=>!guideOverlap(a.from,a.to,from,to)));
         };
         const fromRemarks = !!remark.guide;
@@ -8611,9 +8637,11 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         let note = '';
         if (!guide && requested) {
           const isExcluded = remark.excluded?.has(String(requested.id));
-          note = fromRemarks
-            ? 'Remark request: ' + requested.name + ' is unavailable for these dates.'
-            : (isExcluded ? 'Sheet guide excluded in remarks.' : 'Sheet guide ' + requested.name + ' is unavailable.');
+          note = hindiOnly && !listedHindi(requested)
+            ? requested.name + ' does not list Hindi in the Guide Directory.'
+            : (fromRemarks
+              ? 'Remark request: ' + requested.name + ' is unavailable for these dates.'
+              : (isExcluded ? 'Sheet guide excluded in remarks.' : 'Sheet guide ' + requested.name + ' is unavailable.'));
         } else if (!guide && remark.excluded?.size) note = 'Excluded guide name(s) from remarks.';
         if (!guide) {
           const [monthStart, monthEnd] = guideMonths(from,to);
@@ -8633,7 +8661,8 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           }
         }
         if (guide) add(planned,guide.id,{from,to,hold:false});
-        results.set(row.uid,{guide,reason:reason || 'No available guide',note,provisional});
+        if (guide && hindiOnly) note = ['Hindi · Guide Directory',note].filter(Boolean).join(' · ');
+        results.set(row.uid,{guide,reason:reason || (hindiOnly ? 'No available Hindi-speaking guide' : 'No available guide'),note,provisional});
       }
       return results;
     }
@@ -8687,7 +8716,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         const [lower,upper] = guideMonths(start,end);
         const dateKey = n => new Date(n*DAY_MS).toISOString().slice(0,10);
         const [guides,occupancy] = await Promise.all([
-          readWizardGuidePages('guides','id,name,status'),
+          readWizardGuidePages('guides','id,name,status,language'),
           readWizardGuidePages('guide_assignments','id,guide_id,from_date,to_date,entry_type,ref_number',
             query=>query.lte('from_date',dateKey(upper)).gte('to_date',dateKey(lower)))
         ]);
@@ -8696,8 +8725,10 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         const values = [...wizardGuideSuggestions.values()];
         const verified = values.filter(s=>s.guide && !s.provisional).length;
         const provisional = values.filter(s=>s.guide && s.provisional).length;
-        const review = values.length - verified - provisional;
-        setRecommendationStatus(`${verified} full-date suggestion(s) · ${provisional} arrival-day only · ${review} need review. Suggestions only; no guides assigned.`);
+        const notNeeded = values.filter(s=>s.notNeeded).length;
+        const review = values.length - verified - provisional - notNeeded;
+        setRecommendationStatus(`${verified} full-date suggestion(s) · ${provisional} arrival-day only · ${review} need review` +
+          (notNeeded ? ` · ${notNeeded} no guide needed` : '') + '. Suggestions only; no guides assigned.');
       } catch (_) {
         if (run !== recommendationRun) return;
         setRecommendationStatus('Could not check guide availability. Try Recommend Guides again.');
@@ -8709,6 +8740,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       }
     };
     function wizardGuideSuggestionCell(row) {
+      if (wizardNoGuide(row)) return '<span class="font-semibold text-slate-400">No Guide Needed</span>';
       const s = wizardGuideSuggestions.get(row.uid);
       if (!s) return `<span class="text-slate-500">${checkingRecommendations ? 'Checking…' : '—'}</span>`;
       const guide = s.guide ? `<div class="font-bold text-white">${esc(s.guide.name)}</div>` : '';
@@ -8767,18 +8799,18 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     function applySystemRefs(refs, initial = false) {
       const oldVisible = new Set(window.wizardParsedRows.map(row => row.uid));
       window.wizardParsedRows = sheetRows.filter(row => !rowIsInSystem(row, refs));
-      const visible = new Set(window.wizardParsedRows.map(row => row.uid));
+      const visible = new Set(window.wizardParsedRows.filter(wizardGuideNeeded).map(row => row.uid));
       for (const uid of window.wizardSelectedIds) {
         if (!visible.has(uid)) window.wizardSelectedIds.delete(uid);
       }
       for (const row of window.wizardParsedRows) {
-        if ((initial || !oldVisible.has(row.uid)) && !row.dateConflict) window.wizardSelectedIds.add(row.uid);
+        if ((initial || !oldVisible.has(row.uid)) && wizardGuideNeeded(row)) window.wizardSelectedIds.add(row.uid);
       }
       refsReady = true;
       void window.refreshWizardGuideRecommendations();
       if (sheetRows.length) {
         const dbCount = sheetRows.length - window.wizardParsedRows.length;
-        const missingDates = window.wizardParsedRows.filter(r => !r.departure).length;
+        const missingDates = window.wizardParsedRows.filter(r => !r.departure && !wizardNoGuide(r)).length;
         const conflicts = window.wizardParsedRows.filter(r => r.dateConflict).length;
         status(`${window.wizardParsedRows.length} new tour(s). ${dbCount} already in the system skipped.` +
           (duplicateCount ? ` ${duplicateCount} repeated sheet row(s) skipped.` : '') +
@@ -8941,6 +8973,8 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           const conflict = row.arrival !== existing.arrival ||
             (row.departure && existing.departure && row.departure !== existing.departure);
           existing.dateConflict ||= row.dateConflict || Boolean(conflict);
+          existing.noGuideRequested ||= wizardNoGuide(row);
+          existing.hindiRequested ||= wizardRequiresHindi(row);
           if (!conflict) {
             for (const prop of ['departure','sheetGuide','agent','pax','tourPackage','remarks']) {
               if (!existing[prop] && row[prop]) existing[prop] = row[prop];
@@ -9029,7 +9063,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       return window.wizardParsedRows.filter(r => {
         if (mode === 'NEW_UNASSIGNED') {
           const g = (r.sheetGuide || '').toLowerCase();
-          if (g && g !== 'pending' && g !== 'tba') return false;
+          if (wizardNoGuide(r) || (g && g !== 'pending' && g !== 'tba' && !wizardRequiresHindi(r))) return false;
         }
         if (q) {
           const hay = `${r.refNo} ${r.arrival} ${r.departure} ${r.sheetGuide} ${r.agent} ${r.tourPackage} ${r.remarks}`.toLowerCase();
@@ -9056,7 +9090,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       const bulk = document.getElementById('wizBulkAssignBtn');
       if (bulk) bulk.disabled = !refsReady || !selCount;
       const header = document.getElementById('wizHeaderCheckbox');
-      const visible = getFilteredWizardRows().filter(r => !r.dateConflict);
+      const visible = getFilteredWizardRows().filter(wizardGuideNeeded);
       if (header) {
         const picked = visible.filter(r => window.wizardSelectedIds.has(r.uid)).length;
         header.checked = visible.length > 0 && picked === visible.length;
@@ -9078,7 +9112,8 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       }
 
       tbody.innerHTML = rows.map(r => {
-        const checked = window.wizardSelectedIds.has(r.uid);
+        const checked = wizardGuideNeeded(r) && window.wizardSelectedIds.has(r.uid);
+        const noGuideNeeded = wizardNoGuide(r);
         const statusBadge = r.dateConflict
           ? '<span class="text-amber-400 font-bold" title="Different dates found for the same reference. Review this tour individually.">Review Dates</span>'
           : '<span class="text-emerald-400 font-bold">New Tour</span>';
@@ -9089,7 +9124,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
         return `<tr class="hover:bg-slate-800/40 transition ">
           <td class="py-2.5 px-3 text-center">
-            <input type="checkbox" ${checked ? 'checked' : ''} ${r.dateConflict ? 'disabled aria-label="Review dates individually"' : 'aria-label="Select tour"'} onchange="window.toggleWizardRowSelection('${r.uid}', this.checked)" class="rounded accent-emerald-500 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} ${noGuideNeeded ? 'disabled aria-label="No guide needed"' : r.dateConflict ? 'disabled aria-label="Review dates individually"' : 'aria-label="Select tour"'} onchange="window.toggleWizardRowSelection('${r.uid}', this.checked)" class="rounded accent-emerald-500 cursor-pointer">
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${esc(r.refNo)}</td>
@@ -9102,23 +9137,23 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           <td class="py-2.5 px-3 max-w-[200px] truncate text-slate-300" title="${esc(r.tourPackage)}">${esc(r.tourPackage || '-')}</td>
           <td class="py-2.5 px-3 max-w-[220px] truncate text-slate-400" title="${esc(r.remarks)}">${esc(r.remarks || '-')}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <button type="button" onclick="window.sendSingleWizardRowToAssign('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition">
+            ${noGuideNeeded ? '<span class="text-slate-400">Not applicable</span>' : `<button type="button" onclick="window.sendSingleWizardRowToAssign('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition">
               Assign Tour / Ref
-            </button>
+            </button>`}
           </td>
         </tr>`;
       }).join('');
     };
 
     window.toggleWizardRowSelection = function(uid, isChecked) {
-      if (!refsReady || !window.wizardParsedRows.some(row => row.uid === uid && !row.dateConflict)) return;
+      if (!refsReady || !window.wizardParsedRows.some(row => row.uid === uid && wizardGuideNeeded(row))) return;
       if (isChecked) window.wizardSelectedIds.add(uid);
       else window.wizardSelectedIds.delete(uid);
       updateWizardCounts();
     };
 
     window.toggleSelectAllWizardRows = function(isChecked) {
-      const visible = getFilteredWizardRows().filter(r => !r.dateConflict);
+      const visible = getFilteredWizardRows().filter(wizardGuideNeeded);
       visible.forEach(r => {
         if (isChecked) window.wizardSelectedIds.add(r.uid);
         else window.wizardSelectedIds.delete(r.uid);
@@ -9143,7 +9178,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
     window.sendSingleWizardRowToAssign = async function(uid) {
       const row = window.wizardParsedRows.find(r => r.uid === uid);
-      if (!row || !refsReady) return;
+      if (!row || !refsReady || wizardNoGuide(row)) return;
       const run = uploadSerial;
       try {
         const refs = await readSystemRefs();
@@ -9192,7 +9227,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
     window.openWizardBulkAssignModal = function() {
       if (!refsReady) return;
-      const selectedRows = window.wizardParsedRows.filter(r => !r.dateConflict && window.wizardSelectedIds.has(r.uid));
+      const selectedRows = window.wizardParsedRows.filter(r => wizardGuideNeeded(r) && window.wizardSelectedIds.has(r.uid));
       if (selectedRows.length === 0) {
         alert('Select at least one tour first.');
         return;
@@ -9268,7 +9303,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         const row = window.wizardParsedRows.find(r => r.uid === uid);
         const guideId = tr.querySelector('.wiz-bulk-guide-sel')?.value || '';
         const notesVal = tr.querySelector('.wiz-bulk-notes')?.value?.trim() || '';
-        if (!row || row.dateConflict || !guideId) return;
+        if (!row || !wizardGuideNeeded(row) || !guideId) return;
 
         const guideObj = (window.guidesData || []).find(g => String(g.id) === String(guideId));
         const guideName = guideObj ? guideObj.name : 'Guide';
