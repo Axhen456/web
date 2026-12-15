@@ -575,6 +575,14 @@ html.light-theme #tourReviewPanel {
 /* Keep the old status node for existing reminder logic, not as a second badge. */
 #upcomingToursReviewCount {display:none !important;}
 </style>
+<style id="rosterExportStyles">
+  .roster-export-action {margin-inline-start:auto;}
+  #exportRosterExcel {color:#fff;background:#047857;border:1px solid #059669;min-height:36px;white-space:nowrap;}
+  #exportRosterExcel:hover:not(:disabled) {background:#065f46;}
+  #exportRosterExcel:focus-visible {outline:2px solid #34d399;outline-offset:2px;}
+  #exportRosterExcel:disabled {opacity:.55;cursor:wait;}
+  @media(max-width:700px){.roster-export-action{margin-inline-start:0;}#exportRosterExcel{min-height:44px;}}
+</style>
 </head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
@@ -1466,6 +1474,11 @@ html.light-theme #tourReviewPanel {
           </div>
 
           <!-- Legend -->
+          <div class="roster-export-action">
+            <button type="button" id="exportRosterExcel" title="Export all tours in the selected date range" class="rounded-xl px-3 py-2 text-xs font-bold">
+              <i class="fa-solid fa-file-excel mr-1" aria-hidden="true"></i>Export Excel
+            </button>
+          </div>
           <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold">
             <span class="flex items-center gap-1.5 text-indigo-300"><span class="w-3 h-3 rounded bg-indigo-600/80 border border-indigo-400"></span> Tour Ref</span>
             <span class="flex items-center gap-1.5 text-purple-300"><span class="w-3 h-3 rounded bg-purple-600/80 border border-purple-400"></span> FAM Tour</span>
@@ -1476,6 +1489,7 @@ html.light-theme #tourReviewPanel {
           </div>
         </div>
 
+        <p id="rosterExportStatus" class="text-xs text-slate-400" role="status" hidden></p>
         <p id="rosterRangeMessage" class="text-xs text-amber-400" role="status" hidden></p>
 
         <div id="rosterVehicleSummary" role="status" aria-live="polite" class="flex flex-wrap items-center gap-2 text-xs mb-3"></div>
@@ -22624,6 +22638,174 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     openingAction=false;
   });
   window.refreshNeedsReview();
+})();
+</script>
+<script id="rosterExportScript">
+(() => {
+const ROSTER_EXPORT_TEMPLATE = {"styles":"<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:x14ac=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac\" xmlns:x16r2=\"http://schemas.microsoft.com/office/spreadsheetml/2015/02/main\" xmlns:xr=\"http://schemas.microsoft.com/office/spreadsheetml/2014/revision\" mc:Ignorable=\"x14ac x16r2 xr\"><fonts count=\"5\" x14ac:knownFonts=\"1\"><font><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font><font><i/><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font><font><b/><i/><sz val=\"12\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font><font><i/><sz val=\"11\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font><font><b/><i/><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><scheme val=\"minor\"/></font></fonts><fills count=\"8\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFFFF00\"/><bgColor indexed=\"64\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor theme=\"0\"/><bgColor indexed=\"64\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF00FF00\"/><bgColor indexed=\"64\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFFE4A3\"/><bgColor indexed=\"64\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFBCFE0\"/><bgColor indexed=\"64\"/></patternFill></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFE2E8F0\"/><bgColor indexed=\"64\"/></patternFill></fill></fills><borders count=\"3\"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style=\"thin\"><color indexed=\"64\"/></left><right style=\"thin\"><color indexed=\"64\"/></right><top style=\"thin\"><color indexed=\"64\"/></top><bottom/><diagonal/></border><border><left style=\"thin\"><color indexed=\"64\"/></left><right style=\"thin\"><color indexed=\"64\"/></right><top/><bottom style=\"thin\"><color indexed=\"64\"/></bottom><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"58\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"top\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"top\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"top\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"top\"/></xf><xf numFmtId=\"14\" fontId=\"0\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" wrapText=\"1\"/></xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFill=\"1\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"top\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"top\" wrapText=\"1\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"3\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"top\" wrapText=\"1\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"top\"/></xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"0\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"top\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/><xf numFmtId=\"0\" fontId=\"0\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"0\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"4\" borderId=\"0\" xfId=\"0\" applyFill=\"1\"/><xf numFmtId=\"14\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"2\" borderId=\"2\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"0\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"5\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"6\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"7\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"7\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"14\" fontId=\"2\" fillId=\"7\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"7\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"7\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/></xf></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles><tableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium2\" defaultPivotStyle=\"PivotStyleLight16\"/></styleSheet>","theme":"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"44546A\"/></a:dk2><a:lt2><a:srgbClr val=\"E7E6E6\"/></a:lt2><a:accent1><a:srgbClr val=\"4472C4\"/></a:accent1><a:accent2><a:srgbClr val=\"ED7D31\"/></a:accent2><a:accent3><a:srgbClr val=\"A5A5A5\"/></a:accent3><a:accent4><a:srgbClr val=\"FFC000\"/></a:accent4><a:accent5><a:srgbClr val=\"5B9BD5\"/></a:accent5><a:accent6><a:srgbClr val=\"70AD47\"/></a:accent6><a:hlink><a:srgbClr val=\"0563C1\"/></a:hlink><a:folHlink><a:srgbClr val=\"954F72\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri Light\" panose=\"020F0302020204030204\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"\u6e38\u30b4\u30b7\u30c3\u30af Light\"/><a:font script=\"Hang\" typeface=\"\ub9d1\uc740 \uace0\ub515\"/><a:font script=\"Hans\" typeface=\"\u7b49\u7ebf Light\"/><a:font script=\"Hant\" typeface=\"\u65b0\u7d30\u660e\u9ad4\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Tahoma\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/><a:font script=\"Armn\" typeface=\"Arial\"/><a:font script=\"Bugi\" typeface=\"Leelawadee UI\"/><a:font script=\"Bopo\" typeface=\"Microsoft JhengHei\"/><a:font script=\"Java\" typeface=\"Javanese Text\"/><a:font script=\"Lisu\" typeface=\"Segoe UI\"/><a:font script=\"Mymr\" typeface=\"Myanmar Text\"/><a:font script=\"Nkoo\" typeface=\"Ebrima\"/><a:font script=\"Olck\" typeface=\"Nirmala UI\"/><a:font script=\"Osma\" typeface=\"Ebrima\"/><a:font script=\"Phag\" typeface=\"Phagspa\"/><a:font script=\"Syrn\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syrj\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syre\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Sora\" typeface=\"Nirmala UI\"/><a:font script=\"Tale\" typeface=\"Microsoft Tai Le\"/><a:font script=\"Talu\" typeface=\"Microsoft New Tai Lue\"/><a:font script=\"Tfng\" typeface=\"Ebrima\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\" panose=\"020F0502020204030204\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"\u6e38\u30b4\u30b7\u30c3\u30af\"/><a:font script=\"Hang\" typeface=\"\ub9d1\uc740 \uace0\ub515\"/><a:font script=\"Hans\" typeface=\"\u7b49\u7ebf\"/><a:font script=\"Hant\" typeface=\"\u65b0\u7d30\u660e\u9ad4\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Tahoma\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/><a:font script=\"Armn\" typeface=\"Arial\"/><a:font script=\"Bugi\" typeface=\"Leelawadee UI\"/><a:font script=\"Bopo\" typeface=\"Microsoft JhengHei\"/><a:font script=\"Java\" typeface=\"Javanese Text\"/><a:font script=\"Lisu\" typeface=\"Segoe UI\"/><a:font script=\"Mymr\" typeface=\"Myanmar Text\"/><a:font script=\"Nkoo\" typeface=\"Ebrima\"/><a:font script=\"Olck\" typeface=\"Nirmala UI\"/><a:font script=\"Osma\" typeface=\"Ebrima\"/><a:font script=\"Phag\" typeface=\"Phagspa\"/><a:font script=\"Syrn\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syrj\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syre\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Sora\" typeface=\"Nirmala UI\"/><a:font script=\"Tale\" typeface=\"Microsoft Tai Le\"/><a:font script=\"Talu\" typeface=\"Microsoft New Tai Lue\"/><a:font script=\"Tfng\" typeface=\"Ebrima\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"110000\"/><a:satMod val=\"105000\"/><a:tint val=\"67000\"/></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"105000\"/><a:satMod val=\"103000\"/><a:tint val=\"73000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"105000\"/><a:satMod val=\"109000\"/><a:tint val=\"81000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:satMod val=\"103000\"/><a:lumMod val=\"102000\"/><a:tint val=\"94000\"/></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:satMod val=\"110000\"/><a:lumMod val=\"100000\"/><a:shade val=\"100000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"99000\"/><a:satMod val=\"120000\"/><a:shade val=\"78000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"6350\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/></a:ln><a:ln w=\"12700\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/></a:ln><a:ln w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"57150\" dist=\"19050\" dir=\"5400000\" algn=\"ctr\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"63000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"><a:tint val=\"95000\"/><a:satMod val=\"170000\"/></a:schemeClr></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"93000\"/><a:satMod val=\"150000\"/><a:shade val=\"98000\"/><a:lumMod val=\"102000\"/></a:schemeClr></a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"98000\"/><a:satMod val=\"130000\"/><a:shade val=\"90000\"/><a:lumMod val=\"103000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"63000\"/><a:satMod val=\"120000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"5400000\" scaled=\"0\"/></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/><a:extLst><a:ext uri=\"{05A4C25C-085E-4340-85A3-A5531E510DB2}\"><thm15:themeFamily xmlns:thm15=\"http://schemas.microsoft.com/office/thememl/2012/main\" name=\"Office Theme\" id=\"{62F939B6-93AF-4DB8-9C6B-D6C7DFDC589F}\" vid=\"{4A3C46E8-61CC-4603-A589-7422A47A8E4A}\"/></a:ext></a:extLst></a:theme>","columns":[{"min":"1","max":"1","width":"15.140625","customWidth":"1"},{"min":"2","max":"2","width":"10.85546875","bestFit":"1","customWidth":"1"},{"min":"3","max":"3","width":"18.28515625","customWidth":"1"},{"min":"4","max":"4","width":"18.28515625","customWidth":"1"},{"min":"5","max":"5","width":"36.42578125","bestFit":"1","customWidth":"1"},{"min":"6","max":"6","width":"9.7109375","customWidth":"1"},{"min":"7","max":"7","width":"18.28515625","customWidth":"1"},{"min":"8","max":"8","width":"21.28515625","customWidth":"1"},{"min":"9","max":"9","width":"60.42578125","bestFit":"1","customWidth":"1"},{"min":"10","max":"10","width":"13.85546875","bestFit":"1","customWidth":"1"},{"min":"11","max":"11","width":"6.42578125","customWidth":"1"},{"min":"12","max":"12","width":"236.5703125","bestFit":"1","customWidth":"1"},{"min":"13","max":"13","width":"118.85546875","bestFit":"1","customWidth":"1"}],"titleStyle":42,"headers":["Arrival date","Refference","Departure ","Guide","Agent","Pax Count"],"statusStyles":{"Busy":[43,44,45,46,47],"Hold":[48,49,50,51,52],"Busy / Hold":[53,54,55,56,57]},"headStyles":[1,3,4,2,3,3],"bodyStyles":[6,11,6,11,4,11,4,4,4,4,4,4,12]};
+
+const NS_XL = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const NS_PACKAGE_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
+const NS_TYPES = 'http://schemas.openxmlformats.org/package/2006/content-types';
+const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const excelMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const excelText = value => Array.from(String(value ?? '').slice(0,32767)).filter(c=>{
+  const n=c.codePointAt(0);
+  return n===9 || n===10 || n===13 || (n>=32 && !(n>=0xd800 && n<=0xdfff) && n!==0xfffe && n!==0xffff);
+}).join('').replace(/_x[\da-f]{4}_/ig, x=>'_x005F_'+x.slice(1))
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\r/g,'&#13;');
+const pick = (...values) => values.find(v=>(typeof v==='string' && v.trim()!=='') || (typeof v==='number' && Number.isFinite(v))) ?? '';
+const dayValue = value => {
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const utc=Date.parse(value);
+  if(!Number.isFinite(utc)||new Date(utc).toISOString().slice(0,10)!==value) return '';
+  if(value<'1900-01-01') return value;
+  return utc/86400000+(value<'1900-03-01'?25568:25569);
+};
+const cleanPax = (...values) => {
+  const n=Number(pick(...values));
+  return Number.isSafeInteger(n) && n>=1 ? n : '';
+};
+function groupRosterExport(tours, guideNames, range, localMeta, wantBlocks = false) {
+  const grouped = new Map();
+  const from=range.from,to=range.to;
+  for (const tour of tours) {
+    const start=tour.from_date,end=tour.to_date;
+    if(!dayValue(start)||start>to||(dayValue(end)?end<from:start<from)) continue;
+    const label=String(pick(tour.display_label,tour.ref_number));
+    const rawType=String(tour.entry_type??'').trim();
+    const isBlock=/^STATUS-/i.test(String(tour.ref_number ?? '')) || /^(?:status|busy|hold)\b/i.test(rawType);
+    if(isBlock!==wantBlocks || /^(?:cancelled|canceled|void)\b/i.test(String(tour.status||rawType).trim())) continue;
+    const status=/\bHold\b/i.test(label) ? 'Hold' : /\bBusy\b/i.test(label) ? 'Busy' : 'Busy / Hold';
+    const month=(start<from?from:start).slice(0,7);
+    const extra=localMeta?.[String(tour.id)]||{};
+    const row = [
+      dayValue(start),String(pick(tour.ref_number,tour.display_label)),dayValue(end),
+      String(pick(guideNames.get(String(tour.guide_id)),tour.guide_name)),
+      pick(tour.agent_name,tour.agent,extra.agent_name), cleanPax(tour.pax_count,extra.pax_count),
+      pick(tour.service,tour.service_name,tour.service_description,tour.service_type),
+      pick(tour.from_place,tour.from_hotel,tour.from_city,tour.pickup_location),
+      pick(tour.to_place,tour.to_hotel,tour.to_city,tour.dropoff_location,tour.tour_package),
+      pick(tour.transfer_type,tour.transfer_label),
+      pick(tour.transfer_code,tour.service_code),
+      pick(tour.notes,tour.remarks,tour.booking_note),
+      pick(tour.additional_remarks,tour.transfer_note,tour.additional_notes)
+    ];
+    if(tour.notes && tour.remarks && tour.notes!==tour.remarks)
+      row[12]=[tour.remarks,row[12]].filter(Boolean).join('\n');
+    if(!grouped.has(month))grouped.set(month,[]);
+    grouped.get(month).push({start,row:wantBlocks ? [dayValue(start),'',dayValue(end),row[3],status] : row});
+  }
+  return [...grouped].sort(([a],[b])=>a.localeCompare(b)).map(([month,rows])=>({
+    name:MONTHS[Number(month.slice(5))-1]+' '+month.slice(0,4),
+    rows:rows.sort((a,b)=>a.start.localeCompare(b.start)||a.row[1].localeCompare(b.row[1],undefined,{numeric:true})).map(x=>x.row)
+  }));
+}
+function excelRow(values, n, styles, height=15.75) {
+  return '<row r="'+n+'" ht="'+height+'" customHeight="1">'+values.map((v,i)=>{
+    const ref=String.fromCharCode(65+i)+n;
+    const start='<c r="'+ref+'" s="'+(styles[i]??0)+'"';
+    if(v===''||v===null||v===undefined) return start+'/>';
+    if(typeof v==='number'&&Number.isFinite(v)) return start+'><v>'+v+'</v></c>';
+    return start+' t="inlineStr"><is><t xml:space="preserve">'+excelText(v)+'</t></is></c>';
+  }).join('')+'</row>';
+}
+function rosterSheetXml(groups, blocks=false) {
+  const t=ROSTER_EXPORT_TEMPLATE;
+  const style=Array(13).fill(0);style[0]=t.titleStyle;
+  const rows=[],merged=[];
+  let n=1;
+  for(const group of groups) {
+    rows.push(excelRow([group.name],n,style,20));
+    merged.push('A'+n+':M'+n);
+    rows.push(excelRow(blocks ? ["From Date","","To Date","Guide","Status"] : t.headers,++n,t.headStyles));n+=2;
+    for(const row of group.rows) {
+      // References stay text to retain leading zeroes and avoid scientific notation.
+      const noteLength=Math.max(String(row[11]??'').split('\n').length,String(row[12]??'').split('\n').length);
+      rows.push(excelRow(row,n++,blocks?t.statusStyles[row[4]]:t.bodyStyles,Math.min(120,15.75*noteLength)));
+    }
+    n++;
+  }
+  const columnTags=t.columns.map(c=>'<col '+Object.entries(c).map(([k,v])=>k+'="'+excelText(v)+'"').join(' ')+'/>');
+  if (!groups.length) rows.push(excelRow([blocks ? 'No Busy / Hold blocks in the selected range.' : 'No tours in the selected range.'],1,[1]));
+  return XML+'<worksheet xmlns="'+NS_XL+'"><dimension ref="A1:M'+Math.max(1,n-2)+'"/><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15.75"/><cols>'+
+    columnTags.join('')+'</cols><sheetData>'+rows.join('')+'</sheetData>'+
+    (merged.length?'<mergeCells count="'+merged.length+'">'+merged.map(r=>'<mergeCell ref="'+r+'"/>').join('')+'</mergeCells>':'')+'</worksheet>';
+}
+async function makeRosterExcel(groups, blocks, Zip) {
+  const t=ROSTER_EXPORT_TEMPLATE;
+  const zip=new Zip();
+  const rel=(id,type,target)=>'<Relationship Id="'+id+'" Type="'+NS_REL+'/'+type+'" Target="'+target+'"/>';
+  const rels=(content)=>XML+'<Relationships xmlns="'+NS_PACKAGE_REL+'">'+content+'</Relationships>';
+  zip.file('[Content_Types].xml',XML+'<Types xmlns="'+NS_TYPES+'">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+    '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>');
+  zip.file('_rels/.rels',rels(rel('rId1','officeDocument','xl/workbook.xml')));
+  zip.file('xl/workbook.xml',XML+'<workbook xmlns="'+NS_XL+'" xmlns:r="'+NS_REL+'"><sheets><sheet name="All Tours" sheetId="1" r:id="rId1"/><sheet name="Busy &amp; Hold" sheetId="2" r:id="rId4"/></sheets></workbook>');
+  zip.file('xl/_rels/workbook.xml.rels',rels(rel('rId1','worksheet','worksheets/sheet1.xml')+rel('rId2','styles','styles.xml')+rel('rId3','theme','theme/theme1.xml')+rel('rId4','worksheet','worksheets/sheet2.xml')));
+  zip.file('xl/styles.xml',t.styles);
+  zip.file('xl/theme/theme1.xml',t.theme);
+  zip.file('xl/worksheets/sheet1.xml',rosterSheetXml(groups));
+  zip.file('xl/worksheets/sheet2.xml',rosterSheetXml(blocks,true));
+  return zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
+}
+
+const button=document.getElementById('exportRosterExcel');
+const feedback=document.getElementById('rosterExportStatus');
+const inform=message=>{feedback.hidden=!message;feedback.textContent=message;};
+async function readRosterExportPages(table,fields,decorate=x=>x){
+  const rows=[];
+  let cursor;
+  while(true){
+    let q=decorate(supabaseClient.from(table).select(fields).order('id',{ascending:true}).limit(250));
+    if(cursor!==undefined)q=q.gt('id',cursor);
+    const {data,error}=await q;
+    if(error||!Array.isArray(data))throw new Error('Roster records could not be loaded.');
+    if(!data.length)return rows;
+    const next=data[data.length-1].id;
+    if(next==null||next===cursor)throw new Error('Roster records were not fully loaded.');
+    cursor=next;
+    rows.push(...data);
+  }
+}
+button.addEventListener('click',async()=>{
+  const from=document.getElementById('rosterRangeFrom').value;
+  const to=document.getElementById('rosterRangeTo').value;
+  if(!validRosterDate(from)||!validRosterDate(to)||to<from||rosterRangeDraft||!rosterRange||rosterRange.from!==from||rosterRange.to!==to){
+    inform('Select a valid From Date and To Date before exporting.');return;
+  }
+  const Zip=globalThis.AnexMailZip;
+  if(!Zip){inform('Excel export is unavailable. Reload the page and try again.');return;}
+  button.disabled=true;
+  inform('Preparing Excel for '+from+' to '+to+'…');
+  try {
+    const [rows,directory]=await Promise.all([
+      readRosterExportPages('guide_assignments','*',q=>q.lte('from_date',to).or('to_date.gte.'+from+',to_date.is.null')),
+      readRosterExportPages('guides','id,name')
+    ]);
+    const names=new Map(directory.map(x=>[String(x.id),x.name]));
+    let meta={};
+    try{meta=JSON.parse(localStorage.getItem('crp_tour_extra_meta')||'{}')||{};}catch(_){}
+    const range={from,to}, groups=groupRosterExport(rows,names,range,meta), blocks=groupRosterExport(rows,names,range,meta,true);
+    if(!groups.length&&!blocks.length){inform('No tours or Busy / Hold blocks in the selected range.');return;}
+    const data=await makeRosterExcel(groups,blocks,Zip);
+    const url=URL.createObjectURL(new Blob([data],{type:excelMime}));
+    const a=document.createElement('a');
+    a.href=url;a.download='Roster Tours '+from+' to '+to+'.xlsx';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    const total=groups.reduce((n,g)=>n+g.rows.length,0);
+    const blocked=blocks.reduce((n,g)=>n+g.rows.length,0);
+    inform('Excel ready: '+total+' tour(s), '+blocked+' Busy / Hold block(s).');
+  }catch(_){inform('Could not export the roster. Try again. No data was changed.');}
+  finally{button.disabled=false;}
+});
+
 })();
 </script>
 </body>
