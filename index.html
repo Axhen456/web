@@ -583,6 +583,47 @@ html.light-theme #tourReviewPanel {
   #exportRosterExcel:disabled {opacity:.55;cursor:wait;}
   @media(max-width:700px){.roster-export-action{margin-inline-start:0;}#exportRosterExcel{min-height:44px;}}
 </style>
+<style id="swift-roster-ongoing-style">
+#guideRosterTbody button[data-roster-tone="ongoing"] {
+  background-color:#7c2d12; border-color:#fb923c; color:#fff7ed;
+}
+#guideRosterTbody button[data-roster-tone="ongoing"]:hover {background-color:#9a3412}
+html.light-theme #guideRosterTbody button[data-roster-tone="ongoing"] {
+  background-color:#ffedd5 !important; border-color:#c2410c !important; color:#7c2d12 !important;
+}
+html.light-theme #guideRosterTbody button[data-roster-tone="ongoing"]:hover {background-color:#fed7aa !important}
+.roster-ongoing-key {color:#fdba74}
+.roster-ongoing-key::before {
+  content:""; width:.75rem; height:.75rem; border-radius:.25rem; background:#7c2d12; border:1px solid #fb923c;
+}
+html.light-theme .roster-ongoing-key {color:#9a3412 !important}
+html.light-theme .roster-ongoing-key::before {background:#ffedd5; border-color:#c2410c}
+.roster-ends-key {color:#fde68a}
+html.light-theme .roster-ends-key {color:#78350f !important}
+.roster-ends-key::before,.roster-end-marker::before {
+  content:""; flex:none; width:.48rem; height:.48rem; border-radius:50%;
+  background:#fbbf24; box-shadow:0 0 0 1px #78350f;
+}
+.roster-end-marker {
+  display:inline-flex; align-items:center; gap:.23rem; flex:none; margin-inline-start:auto;
+  font-size:.57rem; line-height:1; color:#422006; background:#fef3c7;
+  border-radius:.25rem; padding:.19rem .24rem;
+}
+.roster-end-marker:empty {padding:.14rem}
+#guideRosterTbody button[data-roster-end-date] {padding-left:4px; padding-right:4px; gap:2px}
+.roster-ongoing-tag {flex:none; font-size:.57rem; opacity:.92; margin-inline-end:.22rem}
+</style>
+<style id="swift-wiz-service-style">
+.wiz-kind-switch { display:flex; flex-wrap:wrap; gap:.5rem; width:100%; align-items:center }
+.wiz-kind-switch button,.wiz-manual-kind { padding:.4rem .6rem; color:#cbd5e1; background:#0f172a; border:1px solid #475569; border-radius:.55rem; font-size:.72rem }
+.wiz-kind-switch button span { margin-left:.3rem; font-weight:750 }
+.wiz-kind-switch button[aria-pressed="true"] { background:#4338ca; border-color:#818cf8; color:white }
+.wiz-kind-switch p { font-size:.72rem; color:#94a3b8 }
+.wiz-type-reason { display:block; font-size:.66rem; color:#94a3b8; white-space:normal; width:10rem; line-height:1.25 }
+html.light-theme :is(.wiz-kind-switch button,.wiz-manual-kind) { color:#334155; background:#f8fafc; border-color:#cbd5e1 }
+html.light-theme .wiz-kind-switch button[aria-pressed="true"] { background:#4338ca; color:white }
+html.light-theme :is(.wiz-type-reason,.wiz-kind-switch p) { color:#475569 }
+</style>
 </head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
@@ -1483,6 +1524,8 @@ html.light-theme #tourReviewPanel {
             <span class="flex items-center gap-1.5 text-indigo-300"><span class="w-3 h-3 rounded bg-indigo-600/80 border border-indigo-400"></span> Tour Ref</span>
             <span class="flex items-center gap-1.5 text-purple-300"><span class="w-3 h-3 rounded bg-purple-600/80 border border-purple-400"></span> FAM Tour</span>
             <span class="flex items-center gap-1.5 text-rose-300"><span class="w-3 h-3 rounded bg-rose-600/70 border border-rose-400"></span> Busy / Hold</span>
+            <span class="roster-ongoing-key flex items-center gap-1.5" title="Started before the selected From Date">Ongoing</span>
+            <span class="roster-ends-key flex items-center gap-1.5" title="Actual tour end date">Ends</span>
             <span id="swiftRosterDesktopHint" class="text-slate-500 italic">Click an empty day to assign a tour, or drag a tour to another guide within its dates.</span>
             <span id="swiftRosterTouchHint" class="text-slate-500">Swipe for dates. Tap a tour to edit or change its guide.</span>
             <span id="rosterDragHint" class="text-emerald-300" role="status" aria-live="polite"></span>
@@ -1665,7 +1708,7 @@ html.light-theme #tourReviewPanel {
           <i class="fa-solid fa-file-excel text-xl"></i>
         </div>
         <h3 class="text-white text-base font-bold mb-1">Upload Excel File</h3>
-        <p class="text-slate-400 text-xs mb-4">Choose one .xlsx or select Arrival and Departure together. Workbooks stay separate and originals stay unchanged.</p>
+        <p class="text-slate-400 text-xs mb-4">Choose one .xlsx or select Arrival and Departure together. Section titles stay. Vehicle groups without Anex passengers are removed. Workbooks stay separate and originals stay unchanged.</p>
         <input id="anexMailFile" type="file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
         <div class="flex flex-wrap items-center justify-center gap-2">
           <button type="button" id="anexMailChoose" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold disabled:opacity-50">Choose Excel Files</button>
@@ -1787,6 +1830,13 @@ html.light-theme #tourReviewPanel {
 
       <!-- Filter & Bulk Action Controls -->
       <div id="wizControlsBar" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="wiz-kind-switch" role="group" aria-label="Service type">
+            <button type="button" id="wizKindROUND" onclick="window.setWizardKind('ROUND')" aria-pressed="true">Round Tours <span id="wizKindCountROUND">0</span></button>
+            <button type="button" id="wizKindEXCURSION" onclick="window.setWizardKind('EXCURSION')" aria-pressed="false">Excursions <span id="wizKindCountEXCURSION">0</span></button>
+            <button type="button" id="wizKindREVIEW" onclick="window.setWizardKind('REVIEW')" aria-pressed="false">Needs Review <span id="wizKindCountREVIEW">0</span></button>
+            <button type="button" id="wizKindREJECTED" onclick="window.setWizardKind('REJECTED')" aria-pressed="false">Rejected <span id="wizKindCountREJECTED">0</span></button>
+            <p>Checks Service and Remarks on this device. Existing references are skipped; nothing is saved automatically.</p>
+          </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
             <i class="fa-solid fa-file-lines text-emerald-400"></i>
@@ -6471,20 +6521,28 @@ window.renderGuideRosterCalendar = function(now = new Date()) {
         const label = String(activeTour.display_label || activeTour.ref_number || 'Tour');
         const isFam = label.toLowerCase().includes('fam') || activeTour.entry_type === 'FAM Tour';
         const paxUnset = categoryByAssignment.get(activeTour)==='UNKNOWN';
+        const ongoing = !isStatus && activeTour.from_date < rangeFirstDate;
+        const endsHere = !isStatus && activeTour.to_date === dateAt(day + span - 1);
+        const endLabel = endsHere ? 'Ends ' + monthNames[Number(activeTour.to_date.slice(5,7))-1] + ' ' + Number(activeTour.to_date.slice(8,10)) : '';
+        const escapeRosterText = value => String(value).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const accessibleLabel = escapeRosterText([g.name + ': ' + label + ' (' + activeTour.from_date + ' to ' + activeTour.to_date + ')', ongoing && 'Ongoing', endLabel, paxUnset && 'Pax Not Set'].filter(Boolean).join(' · '));
 
         let barClass = "bg-indigo-600/85 hover:bg-indigo-500 text-white border-indigo-400/60";
         if (isStatus) {
           barClass = "bg-rose-600/75 hover:bg-rose-500 text-rose-100 border-rose-400/50";
+        } else if (ongoing) {
+          barClass = "";
         } else if (isFam) {
           barClass = "bg-purple-600/85 hover:bg-purple-500 text-white border-purple-400/60";
         }
 
         cellsHtml += `<td data-roster-date-cell colspan="${span}" class="p-0.5 border-r border-slate-800/80 align-middle">
-          <button type="button" data-roster-tone="${isStatus ? 'hold' : isFam ? 'fam' : 'tour'}" onclick="openEditAssignmentModal(${activeTour.id})"
+          <button type="button" data-roster-tone="${isStatus ? 'hold' : ongoing ? 'ongoing' : isFam ? 'fam' : 'tour'}" onclick="openEditAssignmentModal(${activeTour.id})"
+            ${endsHere ? `data-roster-end-date="${activeTour.to_date}"` : ''}
             ${isStatus ? '' : `draggable="true" data-transfer-tour-id="${activeTour.id}"`}
-            title="${g.name}: ${label} (${activeTour.from_date} to ${activeTour.to_date})${paxUnset ? ' · Pax Not Set' : ''}"
+            title="${accessibleLabel}" aria-label="${accessibleLabel}"
             class="w-full h-7 px-2 rounded-md border text-[10px] font-bold truncate flex items-center justify-center shadow-sm transition cursor-pointer ${barClass}">
-            <span class="truncate">${label}</span>${paxUnset ? '<span class="ml-1 shrink-0 font-bold text-amber-200" title="Pax Not Set" aria-label="Pax Not Set">!</span>' : ''}
+            ${ongoing && span>=4 ? '<span class="roster-ongoing-tag" aria-hidden="true">Ongoing</span>' : ''}<span class="truncate">${escapeRosterText(label)}</span>${paxUnset ? '<span class="ml-1 shrink-0 font-bold text-amber-200" title="Pax Not Set" aria-label="Pax Not Set">!</span>' : ''}${endsHere ? `<span class="roster-end-marker" aria-hidden="true">${span>=3 ? 'Ends' : ''}</span>` : ''}
           </button>
         </td>`;
 
@@ -8642,12 +8700,68 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     function guideWords(value) {
       return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
     }
+    const WIZ_KINDS = ['ROUND','EXCURSION','REVIEW','REJECTED'];
+    const WIZ_KIND_NAMES = {ROUND:'Round Tour',EXCURSION:'Excursion',REVIEW:'Needs Review',REJECTED:'Rejected'};
+    let wizardKind='ROUND';
+    const defaultWizardKind = row=>row.autoKind || 'REVIEW';
+    const wizardRowKind = row=>row.manualKind || defaultWizardKind(row);
+    const wizardCanAssign = row=>['ROUND','EXCURSION'].includes(wizardRowKind(row));
+    function tourSignal(value, allowLeg=false){
+      const t=guideWords(value);
+      if(!t) return [];
+      const result=[];
+      const caveat=/\b(?:not|no|non|without|cancelled|canceled)\s+(?:(?:a|an|the)\s+)?(?:round\s+tour|round\s+trip|excursion|transfer)\b|\b(?:round\s+tour|excursion)\s+(?:cancelled|canceled|not required)\b/.test(t);
+      if(caveat) return ['UNCERTAIN'];
+      if(/\b(?:round\s*tours?|multi\s*day\s+tour|round\s*tour\s+package)\b/.test(t)) result.push('ROUND');
+      if(t!=='sri lanka excursion' && !/^free excursion\b/.test(t) &&
+        (/^(?:excursion|day trip|day tour|sightseeing)\b|\b(?:excursion|day trip|day tour|city tour|sightseeing)$/.test(t) ||
+         /^(?:exc\s+transfer|(?:private|half day|full day)\s+excursion)\b|\b(?:excursion|day trip)\s+(?:only|on|to|requested|booked)\b/.test(t)) && !/\b(?:included|optional|free)\s+(?:\w+\s+){0,2}excursion\b/.test(t)) result.push('EXCURSION');
+      if(/^(?:(?:airport|hotel|inter\s+hotel|city|point\s+to\s+point|arrival|departure)\s+)?transfers?(?:\s+only)?$|^(?:transfer|pick\s*up|drop\s*off)\s+only\b|^(?:internal|shuttle)(?:\s+(?:service|transfer))?$/i.test(t) ||
+        /\b(?:airport|hotel|arrival|departure)\s+transfer\s+only\b/.test(t) ||
+        (allowLeg && /^(?:(?:ind|grp|group|individual)\s+)?(?:transfer\s+)?(?:airport\s+hotel|hotel\s+airport|hotel\s+hotel|city\s+hotel|hotel\s+city)$/.test(t))) result.push('REJECTED');
+      return result;
+    }
+    function classifyWizardService(service, type, pkg, remarks){
+      const picked=new Map();
+      const labelSources=[['Service',service],['Service type',type],['Tour / package',pkg],['Remarks',remarks]];
+      for(const [source,text] of labelSources){
+        const segments=String(text??'').split(/[|•;\n]+/);
+        for(const part of segments){
+          for(const sig of tourSignal(part,source!=='Remarks')){
+            if(!picked.has(sig))picked.set(sig,source);
+          }
+        }
+      }
+      const keys=[...picked.keys()];
+      if(keys.includes('UNCERTAIN')||keys.length>1) return {kind:'REVIEW',reason:'Service and remarks need a manual check.'};
+      if(keys.length===1) return {kind:keys[0],reason:picked.get(keys[0])+' indicates '+WIZ_KIND_NAMES[keys[0]].replace('Rejected','a transfer-only or shuttle service')+'.'};
+      return {kind:'REVIEW',reason:'No clear round tour, excursion, or transfer-only label.'};
+    }
+    function assignWizardKind(row, result){
+      row.autoKind=result.kind; row.kindReason=result.reason;
+    }
+    function wizardKindRecords(){return window.wizardParsedRows.filter(row=>wizardRowKind(row)===wizardKind);}
+    function setWizardKind(kind){
+      if(!WIZ_KINDS.includes(kind))return;
+      wizardKind=kind;
+      window.closeWizardBulkAssignModal();
+      window.renderWizardTable();
+    }
+    window.setWizardKind=setWizardKind;
+    window.setWizardRowKind=function(uid,value){
+      if(!refsReady || !(WIZ_KINDS.includes(value)||value==='AUTO'))return;
+      const row=window.wizardParsedRows.find(r=>r.uid===uid);
+      if(!row)return;
+      row.manualKind=value==='AUTO'?'':value;
+      window.wizardSelectedIds.delete(uid);
+      void window.refreshWizardGuideRecommendations();
+    };
     function wizardNoGuide(row) {
       const skip = /\b(?:no\s+need|none\s+needed|no\s+guide(?:\s+(?:needed|required))?|guide\s+not\s+(?:needed|required))\b/;
       return row.noGuideRequested === true || skip.test(guideWords(row.sheetGuide)) || skip.test(guideWords(row.remarks));
     }
     function wizardGuideNeeded(row) {
-      return !wizardNoGuide(row) && !row.dateConflict;
+      return wizardCanAssign(row) && !wizardNoGuide(row) && !row.dateConflict;
     }
     function wizardRequiresHindi(row) {
       return row.hindiRequested === true || /\b(?:indian|hindi)\b/.test(guideWords(row.sheetGuide)) ||
@@ -8844,7 +8958,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       }
     }
     window.refreshWizardGuideRecommendations = async function() {
-      const rows = window.wizardParsedRows.slice();
+      const rows = window.wizardParsedRows.filter(wizardCanAssign);
       const run = ++recommendationRun;
       wizardGuideSuggestions = new Map();
       checkingRecommendations = refsReady && rows.length > 0;
@@ -8949,15 +9063,15 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         if (!visible.has(uid)) window.wizardSelectedIds.delete(uid);
       }
       for (const row of window.wizardParsedRows) {
-        if ((initial || !oldVisible.has(row.uid)) && wizardGuideNeeded(row)) window.wizardSelectedIds.add(row.uid);
+        if ((initial || !oldVisible.has(row.uid)) && wizardRowKind(row)==='ROUND' && wizardGuideNeeded(row)) window.wizardSelectedIds.add(row.uid);
       }
       refsReady = true;
       void window.refreshWizardGuideRecommendations();
       if (sheetRows.length) {
         const dbCount = sheetRows.length - window.wizardParsedRows.length;
-        const missingDates = window.wizardParsedRows.filter(r => !r.departure && !wizardNoGuide(r)).length;
+        const missingDates = window.wizardParsedRows.filter(r => wizardCanAssign(r) && !r.departure && !wizardNoGuide(r)).length;
         const conflicts = window.wizardParsedRows.filter(r => r.dateConflict).length;
-        status(`${window.wizardParsedRows.length} new tour(s). ${dbCount} already in the system skipped.` +
+        status(`Checked ${sheetRows.length} unique reference(s). ${dbCount} already in the system skipped.` +
           (duplicateCount ? ` ${duplicateCount} repeated sheet row(s) skipped.` : '') +
           (missingDates ? ` ${missingDates} need a departure date before saving.` : '') +
           (conflicts ? ` ${conflicts} have conflicting dates and must be reviewed individually.` : ''));
@@ -9043,7 +9157,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
             departure:find('departure','departuredate','depaturedate','todate','enddate'),
             time:find('departuretime','depaturetime','deptime'),
             guide:find('guide','guidename'), agent:find('touroperator','agent','agentname'), pax:find('totalpax','paxcount','pax'),
-            package:find('tohotel','tourpackage'), service:find('service','servicetype'), notes:[find('bookingnote'),find('transfernote')] };
+            package:find('tourpackage','tohotel'), service:find('service','servicetype','tourservice'), type:find('transfertype','tourtype','classification'), notes:[...new Set([find('bookingnote'),find('transfernote'),find('remarks','remark','notes','note')])] };
           continue;
         }
         if (['departure','departuredate','depaturedate'].includes(headers[2]) ||
@@ -9051,7 +9165,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
              ['ref','refno','refnumber','reference','referenceno','referencenumber','refference','refferenceno'].includes(headers[1]))) {
           // The allocation layout has fixed first columns but three different Pax placements.
           layout = {reservation:false, departColumn:['departure','departuredate','depaturedate'].includes(headers[2]),
-            pax:find('pax','paxcount','totalpax'), time:find('departuretime','depaturetime','deptime')};
+            pax:find('pax','paxcount','totalpax'), time:find('departuretime','depaturetime','deptime'), service:find('service','servicetype','tourservice'), type:find('transfertype','tourtype','classification'), notes:find('remarks','remark','notes','note')};
           continue;
         }
 
@@ -9059,26 +9173,30 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
         const refNo = cleanCellText(row[layout?.reservation ? layout.ref : 1]).replace(/\.0$/, '');
         if (!arrival || !refNo || !/\d/.test(refNo)) continue;
 
-        let departure = '', sheetGuide = '', agent = '', pax = '', tourPackage = '', remarks = '';
+        let departure = '', sheetGuide = '', agent = '', pax = '', tourPackage = '', remarks = '', service = '', serviceType = '', sourceLabel = '';
         const time = layout?.time >= 0 ? formatDepartureTime(row[layout.time]) : '';
         if (layout?.reservation) {
           departure = formatExcelDate(row[layout.departure], date1904);
           sheetGuide = cleanCellText(row[layout.guide]);
           agent = cleanCellText(row[layout.agent]);
           pax = paxValue(row[layout.pax]);
-          tourPackage = cleanCellText(row[layout.package]) || cleanCellText(row[layout.service]);
+          service = cleanCellText(row[layout.service]);
+          serviceType = cleanCellText(row[layout.type]);
+          tourPackage = cleanCellText(row[layout.package]) || service;
           remarks = layout.notes.map(n => cleanCellText(row[n])).filter(Boolean).join(' | ');
         } else {
           departure = formatExcelDate(row[2], date1904);
           const withDeparture = Boolean(departure || layout?.departColumn);
           const paxAtSix = withDeparture && (layout?.pax === 5 || !!paxValue(row[5]));
           const serviceCol = withDeparture ? (paxAtSix ? 6 : 5) : 3;
-          const service = cleanCellText(row[serviceCol]);
+          service = cleanCellText(row[layout?.service >= 0 ? layout.service : serviceCol]);
           const place1 = cleanCellText(row[serviceCol + 1]);
           const place2 = cleanCellText(row[serviceCol + 2]);
           // Some dated tabs omit the transfer label and put the code in its place.
           const label = cleanCellText(row[serviceCol + 3]);
           const isCode = /^[a-z]{1,3}\s*-\s*[a-z]{1,3}$/i.test(label);
+          serviceType = cleanCellText(row[layout?.type]) || (isCode ? '' : label);
+          sourceLabel = [place1,place2].filter(Boolean).join(' • ');
           sheetGuide = withDeparture ? cleanCellText(row[3]) : '';
           agent = cleanCellText(row[withDeparture ? 4 : 2]);
           const afterCode = serviceCol + (isCode ? 4 : 5);
@@ -9089,9 +9207,12 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
             const col = afterCode+j;
             return col === layout?.time || col === layout?.pax || paxValue(v) ? '' : cleanCellText(v);
           }).filter(Boolean).join(' | ');
+          remarks = [...new Set([remarks,cleanCellText(row[layout?.notes])].filter(Boolean))].join(' | ');
         }
         if (time) remarks = [remarks, 'Departure time: ' + time].filter(Boolean).join(' | ');
-        parsed.push({refNo, arrival, departure:departure >= arrival ? departure : '', sheetGuide, agent, pax, tourPackage, remarks, dateConflict:Boolean(departure && departure<arrival)});
+        const record={refNo, arrival, departure:departure >= arrival ? departure : '', sheetGuide, agent, pax, tourPackage, remarks, service, serviceType, dateConflict:Boolean(departure && departure<arrival)};
+        assignWizardKind(record,classifyWizardService(service,serviceType,sourceLabel||tourPackage,remarks));
+        parsed.push(record);
       }
       return parsed;
     }
@@ -9120,6 +9241,13 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
           existing.dateConflict ||= row.dateConflict || Boolean(conflict);
           existing.noGuideRequested ||= wizardNoGuide(row);
           existing.hindiRequested ||= wizardRequiresHindi(row);
+          if(existing.autoKind!==row.autoKind){
+            if(existing.autoKind==='REVIEW' && existing.kindReason.startsWith('No clear') && row.autoKind!=='REVIEW'){
+              assignWizardKind(existing,{kind:row.autoKind,reason:row.kindReason});
+            }else if(!(row.autoKind==='REVIEW' && row.kindReason.startsWith('No clear'))){
+              assignWizardKind(existing,{kind:'REVIEW',reason:'Repeated reference has conflicting service details.'});
+            }
+          }
           if (!conflict) {
             for (const prop of ['departure','sheetGuide','agent','pax','tourPackage','remarks']) {
               if (!existing[prop] && row[prop]) existing[prop] = row[prop];
@@ -9136,6 +9264,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       window.closeWizardBulkAssignModal();
       sheetRows = [];
       duplicateCount = 0;
+      wizardKind='ROUND';
       invalidateSystemRefs();
       const sections = ['wizStatsStrip','wizControlsBar','wizTableCard','wizClearBtn'];
       sections.forEach(id => document.getElementById(id)?.classList.add('hidden'));
@@ -9190,6 +9319,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       uploadSerial++;
       sheetRows = [];
       duplicateCount = 0;
+      wizardKind='ROUND';
       window.closeWizardBulkAssignModal();
       invalidateSystemRefs();
       status("");
@@ -9202,25 +9332,26 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     };
 
     window.isWizardNoGuideRequest = wizardNoGuide;
-    window.wizardNeedsReviewRows = () => (window.wizardParsedRows || []).filter(row=>!wizardNoGuide(row)).map(row=>{
-      const reasons=['Not Assigned to Roster'];
+    window.wizardNeedsReviewRows = () => (window.wizardParsedRows || []).filter(row=>wizardRowKind(row)==='REVIEW'||(wizardCanAssign(row)&&!wizardNoGuide(row))).map(row=>{
+      const kind=wizardRowKind(row);
+      const reasons=kind==='REVIEW'?['Review Service']:['Not Assigned to Roster'];
       if (row.dateConflict) reasons.push('Review Dates');
       if (!row.departure) reasons.push('Departure Date Not Set');
-      return {date:row.arrival,end:row.departure,label:row.refNo,reasons};
+      return {date:row.arrival,end:row.departure,label:row.refNo,reasons,kind};
     });
 
     function getFilteredWizardRows() {
       const mode = document.getElementById('wizStatusFilter')?.value || 'NEW_ONLY';
       const q = (document.getElementById('wizSearchInput')?.value || '').toLowerCase().trim();
 
-      return window.wizardParsedRows.filter(r => {
-        if (mode === 'NEEDS_REVIEW' && wizardNoGuide(r)) return false;
-        if (mode === 'NEW_UNASSIGNED') {
+      return wizardKindRecords().filter(r => {
+        if (mode === 'NEEDS_REVIEW' && wizardNoGuide(r) && wizardKind!=='REVIEW') return false;
+        if (mode === 'NEW_UNASSIGNED' && wizardCanAssign(r)) {
           const g = (r.sheetGuide || '').toLowerCase();
           if (wizardNoGuide(r) || (g && g !== 'pending' && g !== 'tba' && !wizardRequiresHindi(r))) return false;
         }
         if (q) {
-          const hay = `${r.refNo} ${r.arrival} ${r.departure} ${r.sheetGuide} ${r.agent} ${r.tourPackage} ${r.remarks}`.toLowerCase();
+          const hay = `${r.refNo} ${r.arrival} ${r.departure} ${r.sheetGuide} ${r.agent} ${r.tourPackage} ${r.service} ${r.serviceType} ${r.remarks}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -9231,7 +9362,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       const total = sheetRows.length + duplicateCount;
       const newCount = window.wizardParsedRows.length;
       const skipped = refsReady ? String(sheetRows.length - newCount) : '—';
-      const selCount = window.wizardSelectedIds.size;
+      const selCount = wizardKindRecords().filter(r=>wizardGuideNeeded(r)&&window.wizardSelectedIds.has(r.uid)).length;
 
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
       setTxt('wizTotalRowsCount', total);
@@ -9239,8 +9370,16 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       setTxt('wizNewRowsCount', newCount);
       setTxt('wizSelectedRowsCount', selCount);
       setTxt('wizBulkBtnCount', selCount);
+      const categories = new Map(WIZ_KINDS.map(kind=>[kind,0]));
+      for(const row of window.wizardParsedRows)categories.set(wizardRowKind(row),categories.get(wizardRowKind(row))+1);
+      for(const kind of WIZ_KINDS){
+        const button=document.getElementById('wizKind'+kind);
+        if(!button)continue;
+        button.setAttribute('aria-pressed',String(wizardKind===kind));
+        setTxt('wizKindCount'+kind,categories.get(kind));
+      }
       const recommend = document.getElementById('wizRecommendGuides');
-      if (recommend) recommend.disabled = !refsReady || !newCount || checkingRecommendations;
+      if (recommend) recommend.disabled = !refsReady || !wizardKindRecords().some(wizardGuideNeeded) || checkingRecommendations;
       const bulk = document.getElementById('wizBulkAssignBtn');
       if (bulk) bulk.disabled = !refsReady || !selCount;
       const header = document.getElementById('wizHeaderCheckbox');
@@ -9269,9 +9408,12 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       tbody.innerHTML = rows.map(r => {
         const checked = wizardGuideNeeded(r) && window.wizardSelectedIds.has(r.uid);
         const noGuideNeeded = wizardNoGuide(r);
-        const statusBadge = r.dateConflict
-          ? '<span class="text-amber-400 font-bold" title="Different dates found for the same reference. Review this tour individually.">Review Dates</span>'
-          : '<span class="text-emerald-400 font-bold">New Tour</span>';
+        const kind=wizardRowKind(r), eligible=wizardCanAssign(r);
+        const reason=r.manualKind?'Set manually for this upload.':r.kindReason;
+        const statusBadge=`<strong>${WIZ_KIND_NAMES[kind]}</strong><span class="wiz-type-reason">${esc(reason)}</span>`+
+          (r.dateConflict?'<span class="text-amber-400 font-bold">Review Dates</span>':'');
+        const manual=`<select class="wiz-manual-kind" aria-label="Classify reference ${esc(r.refNo)}" onchange="window.setWizardRowKind('${r.uid}',this.value)">
+          <option value="AUTO">Auto Check</option>${WIZ_KINDS.map(k=>`<option value="${k}" ${r.manualKind===k?'selected':''}>${WIZ_KIND_NAMES[k]}</option>`).join('')}</select>`;
 
         const guideDisplay = r.sheetGuide
           ? `<span class="font-semibold ${r.sheetGuide.toLowerCase() === 'pending' ? 'text-amber-400' : 'text-indigo-300'}">${esc(r.sheetGuide)}</span>`
@@ -9279,22 +9421,22 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
         return `<tr class="hover:bg-slate-800/40 transition ">
           <td class="py-2.5 px-3 text-center">
-            <input type="checkbox" ${checked ? 'checked' : ''} ${noGuideNeeded ? 'disabled aria-label="No guide needed"' : r.dateConflict ? 'disabled aria-label="Review dates individually"' : 'aria-label="Select tour"'} onchange="window.toggleWizardRowSelection('${r.uid}', this.checked)" class="rounded accent-emerald-500 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} ${!eligible ? 'disabled aria-label="Classify service before assigning"' : noGuideNeeded ? 'disabled aria-label="No guide needed"' : r.dateConflict ? 'disabled aria-label="Review dates individually"' : 'aria-label="Select tour"'} onchange="window.toggleWizardRowSelection('${r.uid}', this.checked)" class="rounded accent-emerald-500 cursor-pointer">
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-white whitespace-nowrap">${esc(r.refNo)}</td>
           <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.arrival}</td>
           <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">${r.departure || 'Not set'}</td>
           <td class="py-2.5 px-3 whitespace-nowrap">${guideDisplay}</td>
-          <td class="py-2.5 px-3 min-w-[170px] max-w-[240px] leading-snug" data-wiz-recommendation>${wizardGuideSuggestionCell(r)}</td>
+          <td class="py-2.5 px-3 min-w-[170px] max-w-[240px] leading-snug" data-wiz-recommendation>${eligible?wizardGuideSuggestionCell(r):'—'}</td>
           <td class="py-2.5 px-3 font-medium text-slate-200 max-w-[160px] truncate" title="${esc(r.agent)}">${esc(r.agent || '-')}</td>
           <td class="py-2.5 px-3 text-center font-bold text-cyan-400">${r.pax || '-'}</td>
-          <td class="py-2.5 px-3 max-w-[200px] truncate text-slate-300" title="${esc(r.tourPackage)}">${esc(r.tourPackage || '-')}</td>
+          <td class="py-2.5 px-3 max-w-[200px] truncate text-slate-300" title="${esc([r.tourPackage,r.service,r.serviceType].filter(Boolean).join(' · '))}">${esc(r.tourPackage || r.service || '-')}</td>
           <td class="py-2.5 px-3 max-w-[220px] truncate text-slate-400" title="${esc(r.remarks)}">${esc(r.remarks || '-')}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            ${noGuideNeeded ? '<span class="text-slate-400">Not applicable</span>' : `<button type="button" onclick="window.sendSingleWizardRowToAssign('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition">
+            ${!eligible ? manual : noGuideNeeded ? '<span class="text-slate-400">Not applicable</span>' : `<button type="button" onclick="window.sendSingleWizardRowToAssign('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition">
               Assign Tour / Ref
-            </button>`}
+            </button>`}${eligible?'<div class="mt-1">'+manual+'</div>':''}
           </td>
         </tr>`;
       }).join('');
@@ -9333,7 +9475,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
     window.sendSingleWizardRowToAssign = async function(uid) {
       const row = window.wizardParsedRows.find(r => r.uid === uid);
-      if (!row || !refsReady || wizardNoGuide(row)) return;
+      if (!row || !refsReady || !wizardCanAssign(row) || wizardNoGuide(row)) return;
       const run = uploadSerial;
       try {
         const refs = await readSystemRefs();
@@ -9382,7 +9524,7 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
 
     window.openWizardBulkAssignModal = function() {
       if (!refsReady) return;
-      const selectedRows = window.wizardParsedRows.filter(r => wizardGuideNeeded(r) && window.wizardSelectedIds.has(r.uid));
+      const selectedRows = wizardKindRecords().filter(r => wizardGuideNeeded(r) && window.wizardSelectedIds.has(r.uid));
       if (selectedRows.length === 0) {
         alert('Select at least one tour first.');
         return;
@@ -21968,6 +22110,52 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
       if(!match) throw new Error('The worksheet contains an invalid merged cell range.');
       return { item, ref, left:match[1].toUpperCase(), top:Number(match[2]), right:match[3].toUpperCase(), bottom:Number(match[4]) };
     });
+    // Colored section banners can put their title in the Client Name column.
+    // Recognize their layout, not a list of fill colors or flight numbers.
+    const stylesRel=links.find(l=>/\/styles$/.test(l.Type||'')&&l.TargetMode!=='External');
+    const stylesPath=stylesRel ? normalizePath('xl',stylesRel.Target) : zip.file('xl/styles.xml') ? 'xl/styles.xml' : null;
+    const styles=stylesPath ? child(await readXml(stylesPath)) : null;
+    const solidFillKeys=children(child(styles,'fills'),'fill').map(fill=>{
+      const pattern=child(fill,'patternFill'), fg=child(pattern,'fgColor')?.attributes;
+      if(pattern?.attributes?.patternType!=='solid'||!fg) return '';
+      const color=String(fg.rgb??'').toUpperCase().slice(-6);
+      if(color==='FFFFFF' || fg.auto==='1' || fg.indexed==='64' ||
+        ((fg.theme==='0'||fg.indexed==='9')&&!Number(fg.tint))) return '';
+      return JSON.stringify(Object.entries(fg).sort(([a],[b])=>a.localeCompare(b)));
+    });
+    const fillForStyle=children(child(styles,'cellXfs'),'xf').map(xf=>solidFillKeys[Number(xf.attributes?.fillId||0)]||'');
+    const fillOf=cell=>fillForStyle[Number(cell?.attributes?.s||0)]||'';
+    const columnIndex=col=>Array.from(col).reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
+    const wideMergesByAnchor=new Map();
+    for(const m of parsedMerges){
+      if(columnIndex(m.right)-columnIndex(m.left)>=3) wideMergesByAnchor.set(m.left+m.top,m);
+    }
+    const isSpecialNote=row=>[...row?.values?.values()||[]].some(v=>/^\s*spe(?:a)?cial\s+note\b/i.test(v));
+    const isSectionTitle=(row,group,inheritedAgent)=>{
+      const entries=[...row.values].filter(([,v])=>clean(v)!=='');
+      if(entries.length!==1 || isSpecialNote(row)) return false;
+      const [titleCol,title]=entries[0];
+      const name=clean(title);
+      if(name==='no transfer')return true;
+      if(!/\p{L}/u.test(name)||inheritedAgent) return false;
+      const color=fillOf(row.cells.get(titleCol));
+      if(!color) return false;
+      const fields=[...group.labels].filter(([,label])=>clean(label)).map(([col])=>columnIndex(col));
+      const first=Math.min(...fields),last=Math.max(...fields),titleIndex=columnIndex(titleCol);
+      const required=Math.max(4,Math.ceil((last-first+1)*.65));
+      const merge=wideMergesByAnchor.get(titleCol+row.old);
+      const agentIndex=columnIndex(group.agent);
+      if(merge && columnIndex(merge.left)<=agentIndex && columnIndex(merge.right)>=agentIndex &&
+        Math.min(columnIndex(merge.right),last)-Math.max(titleIndex,first)+1>=required) return true;
+      // Some Excel templates use a continuous color band without merging.
+      // Do not bypass filtering for a lone ordinary Agent Name value.
+      if(titleCol===group.agent) return false;
+      const colored=new Set([...row.cells].filter(([,c])=>fillOf(c)===color).map(([col])=>columnIndex(col)));
+      let left=titleIndex,right=titleIndex;
+      while(left>first&&colored.has(left-1))left--;
+      while(right<last&&colored.has(right+1))right++;
+      return left<=agentIndex && right>=agentIndex && right-left+1>=required;
+    };
     const headers=[];
     for(const row of rowList) {
       const matches=[...row.values].filter(([,v])=>clean(v)==='agent name');
@@ -21986,7 +22174,12 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
           for(let before=prior-1;before>=Math.max(1,prior-4);before--) {
             const note=byOld.get(before);
             if(!note?.hasValues) continue;
-            if([...note.values.values()].some(v=>/^\s*spe(?:a)?cial\s+note\b/i.test(v))) start=before;
+            // Notes after an empty passenger header stay with that vehicle,
+            // not the next one. Preserve the pre-coach note layout otherwise.
+            const previous=headers.at(-1);
+            const afterPreviousPassengers=previous && rowList.some(r=>r.old>previous.header && r.old<before &&
+              clean(r.values.get(previous.agent)) && !isSpecialNote(r));
+            if(isSpecialNote(note) && (!previous || afterPreviousPassengers)) start=before;
             break;
           }
           break;
@@ -22004,7 +22197,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     for(const row of rowList) {
       if(row.old<firstStart) keep.add(row.old);
     }
-    const bodyGroups=new Map();
+    const bodyGroups=new Map(), protectedTitles=new Set();
     let kept=0, removed=0, groups=0, removedGroups=0;
     for(let i=0;i<headers.length;i++) {
       const group=headers[i], end=headers[i+1]?.start ?? Infinity;
@@ -22020,21 +22213,39 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
       const isPassenger=row=>agentName(row) ||
         [...group.recordKeys,...group.passengerKeys].some(col=>clean(row.values.get(col))) ||
         (!group.recordKeys.length && !group.passengerKeys.length && row.hasValues);
-      let matching=0;
-      for(const row of rows) {
-        if(row.old>group.header)bodyGroups.set(row.old,group);
-        if(row.old<=group.header || !row.hasValues || !isPassenger(row)) {
-          // Retain headers, coach details, notes, and separators even in empty groups.
-          keep.add(row.old);
-        } else if(agentName(row).includes('anex')) {
-          keep.add(row.old);
-          kept++;
-          matching++;
-        } else {
-          removed++;
+      const titles=new Set();
+      for(const row of rows){
+        const effective=agentName(row);
+        const inherited=clean(row.values.get(group.agent)) ? '' : effective;
+        if(!isSectionTitle(row,group,inherited)) continue;
+        titles.add(row.old);
+        const [col]=[...row.values].find(([,v])=>clean(v)!=='');
+        const mergedTitle=wideMergesByAnchor.get(col+row.old);
+        const color=fillOf(row.cells.get(col));
+        // Keep the empty lower part of a colored/merged title banner too.
+        for(let n=row.old+1;n<end;n++){
+          const next=byOld.get(n);
+          if(next?.hasValues) break;
+          const insideMerge=mergedTitle && n<=mergedTitle.bottom;
+          const continuesFill=color && next &&
+            [...next.cells.values()].filter(c=>fillOf(c)===color).length>=4;
+          if(!insideMerge && !continuesFill)break;
+          if(next)titles.add(n);
         }
       }
-      if(matching) groups++;
+      const passengers=rows.filter(row=>row.old>group.header && row.hasValues &&
+        !titles.has(row.old) && !isSpecialNote(row) && isPassenger(row));
+      const matching=passengers.filter(row=>agentName(row).includes('anex'));
+      const skipped=new Set(passengers.filter(row=>!agentName(row).includes('anex')).map(row=>row.old));
+      kept+=matching.length;
+      removed+=skipped.size;
+      for(const n of titles){keep.add(n);protectedTitles.add(n);}
+      if(group.coach && !matching.length){removedGroups++;continue;}
+      if(matching.length)groups++;
+      for(const row of rows) {
+        if(row.old>group.header)bodyGroups.set(row.old,group);
+        if(!skipped.has(row.old))keep.add(row.old);
+      }
     }
     if(!kept) throw new Error('No passenger rows contain Anex in the Agent Name column.');
 
@@ -22092,7 +22303,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     for(const range of parsedMerges) {
       if(keep.has(range.top) || range.top===range.bottom) continue;
       const next=keptOrder[lowerBound(keptOrder,range.top)];
-      if(!next || next>range.bottom)continue;
+      if(!next || next>range.bottom || protectedTitles.has(next))continue;
       const source=byOld.get(range.top), dest=byOld.get(next);
       const original=source?.cells.get(range.left);
       if(!original || !dest)continue;
@@ -22216,6 +22427,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
   const status = document.getElementById('anexMailStatus');
   const error = document.getElementById('anexMailError');
   const maxFileBytes = 15 * 1024 * 1024;
+  const groupCount = n=>n ? ' · ' + n + ' vehicle ' + (n===1?'group':'groups') + ' without Anex removed' : '';
   let outputs = [];
   let processing = false;
 
@@ -22261,14 +22473,14 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
           let name = base + '.xlsx';
           for (let n = 2; usedNames.has(name.toLowerCase()); n++) name = base + ' (' + n + ').xlsx';
           usedNames.add(name.toLowerCase());
-          outputs.push({ bytes: result.bytes, name, kept: result.kept, removed: result.removed });
+          outputs.push({ bytes: result.bytes, name, kept: result.kept, removed: result.removed, removedGroups: result.removedGroups });
         } catch (failure) {
           errors.push(file.name + ': ' + (failure?.message || 'This workbook could not be filtered.'));
         }
       }
       if (files.length === 1 && outputs.length === 1) {
         const result = outputs[0];
-        status.textContent = result.kept + ' Anex rows kept · ' + result.removed + ' other passenger rows skipped.';
+        status.textContent = result.kept + ' Anex rows kept · ' + result.removed + ' other passenger rows skipped' + groupCount(result.removedGroups) + '.';
         download.disabled = false;
       } else if (outputs.length) {
         status.textContent = outputs.length + ' of ' + files.length + ' workbooks ready. Download them separately.';
@@ -22282,7 +22494,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
           button.addEventListener('click', () => downloadWorkbook(output));
           const counts = document.createElement('span');
           counts.className = 'block mt-1 text-xs text-slate-400';
-          counts.textContent = output.kept + ' Anex rows kept · ' + output.removed + ' skipped';
+          counts.textContent = output.kept + ' Anex rows kept · ' + output.removed + ' skipped' + groupCount(output.removedGroups);
           item.append(button, counts);
           downloads.append(item);
         }
@@ -22594,6 +22806,7 @@ String.fromCodePoint||function(){var t=String.fromCharCode,e=Math.floor,n=functi
     }
     window.switchTab?.('wizard');
     const filter=get('wizStatusFilter'), search=get('wizSearchInput');
+    if(row.kind) window.setWizardKind?.(row.kind);
     if(filter) filter.value='NEEDS_REVIEW';
     if(search) search.value=row.label;
     window.renderWizardTable?.();
