@@ -630,7 +630,7 @@ html.swift-staff-lock body::after{content:"";position:fixed;inset:0;background:#
 html.swift-staff-lock #dr-web-isolated{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;z-index:2147483647!important}
 </style>
 <script>
-window.swiftStaffMode = location.hostname.endsWith('.github.io') && new URLSearchParams(location.search).get('staff')==='1';
+window.swiftStaffMode = location.origin==='https://axhen456.github.io';
 window.swiftStaffName='';
 if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lock');
 </script>
