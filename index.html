@@ -862,7 +862,18 @@ window.swiftStaffMode = location.origin==='https://axhen456.github.io';
 window.swiftStaffName='';
 if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lock','swift-staff-mode');
 </script>
-</head>
+<style>html.light-theme #avatarDropZone {background:#eff6ff!important;border-color:#9cbddb!important}
+html.light-theme #avatarDropZone:hover {background:#e0f2fe!important;border-color:#0284c7!important}
+html.light-theme #avatarDropZone > div {color:#28415b!important}
+html.light-theme #avatarDropZone :is(.text-cyan-300,.text-cyan-400) {color:#075985!important}
+html.light-theme #avatarUploadStatusText {color:#475569!important}
+html.light-theme #removeAvatarBtn {color:#9f1239!important}
+html.swift-staff-mode #settings-admin-control-section [hidden] {display:none!important}
+html.swift-staff-mode #settings-admin-control-section [data-org-local-only] {display:none!important}
+html.swift-staff-mode #settings-admin-control-section [data-org-card] {grid-column:1 / -1}
+html.swift-staff-mode #settings-admin-control-section [data-org-fields] {min-width:0;margin:0;border:0;padding:0}
+html.swift-staff-mode #settings-admin-control-section input[readonly] {cursor:default}
+</style></head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -1334,13 +1345,13 @@ if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lo
             </div>
 
             <div>
-              <label class="text-xs font-semibold text-slate-300"><span class="text-red-400">*</span> Email</label>
-              <input id="uEmail" required type="email" placeholder="Email address" class="w-full mt-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <label class="text-xs font-semibold text-slate-300">Email <span class="text-slate-400">(optional)</span></label>
+              <input id="uEmail" type="email" placeholder="Email address" class="w-full mt-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
             </div>
 
             <div>
               <div class="flex items-center justify-between gap-2">
-                <label class="text-xs font-semibold text-slate-300"><span class="text-red-400">*</span> Contact Number</label>
+                <label class="text-xs font-semibold text-slate-300">Contact Number <span class="text-slate-400">(optional)</span></label>
                 <span id="phoneVerifyBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
                   Unverified
                 </span>
@@ -1350,7 +1361,7 @@ if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lo
                   <span>+94</span>
                   <i class="fa-solid fa-angle-down text-[10px] text-slate-500"></i>
                 </div>
-                <input id="uPhone" required type="text" oninput="window.onContactPhoneInput()" placeholder="Contact number" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <input id="uPhone" type="text" oninput="window.onContactPhoneInput()" placeholder="Contact number" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                 <button type="button" id="sendPhoneOtpBtn" onclick="window.sendPhoneVerificationCode()" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition whitespace-nowrap">
                   Send Code
                 </button>
@@ -1438,15 +1449,15 @@ if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lo
             <p class="text-[10px] uppercase font-bold tracking-widest text-indigo-400">System Management</p>
             <h3 class="text-xl font-black text-white tracking-tight">Enterprise Control Panel</h3>
           </div>
-          <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
+          <span id="swift-org-mode" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Full Admin Access
           </span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Left: Branding & Financials (2 Cols) -->
-          <div class="lg:col-span-2 space-y-6">
-            <form onsubmit="saveSettings(event)" class="glass-card rounded-3xl p-6 shadow-2xl space-y-6">
+          <div data-org-card class="lg:col-span-2 space-y-6">
+            <form onsubmit="saveSettings(event)" class="glass-card rounded-3xl p-6 shadow-2xl"><fieldset class="space-y-6" data-org-fields>
               <div>
                 <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
                   <i class="fa-solid fa-building text-indigo-400"></i> Organization & Invoice Branding
@@ -1454,24 +1465,24 @@ if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lo
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                   <div>
                     <label class="text-xs font-semibold text-slate-400">Company Legal Name</label>
-                    <input id="setCompanyName" required type="text" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <input id="setCompanyName" maxlength="120" required type="text" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                   </div>
                   <div>
                     <label class="text-xs font-semibold text-slate-400">Operations Phone</label>
-                    <input id="setCompanyPhone" required type="text" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <input id="setCompanyPhone" maxlength="64" required type="text" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                   </div>
                   <div>
                     <label class="text-xs font-semibold text-slate-400">Operations Email</label>
-                    <input id="setCompanyEmail" required type="email" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <input id="setCompanyEmail" maxlength="254" required type="email" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                   </div>
                   <div>
                     <label class="text-xs font-semibold text-slate-400">Head Office Location</label>
-                    <input id="setCompanyAddress" required type="text" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <input id="setCompanyAddress" maxlength="240" required type="text" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                   </div>
                 </div>
               </div>
 
-              <div>
+              <div data-org-admin>
                 <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
                   <i class="fa-solid fa-coins text-indigo-400"></i> Financial & Billing Defaults
                 </h4>
@@ -1496,21 +1507,21 @@ if(window.swiftStaffMode) document.documentElement.classList.add('swift-staff-lo
                 </div>
               </div>
 
-              <div>
+              <div data-org-admin>
                 <label class="text-xs font-semibold text-slate-400">Printable Invoice Footer Message</label>
-                <textarea id="setReceiptFooter" rows="2" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+                <textarea id="setReceiptFooter" maxlength="1000" rows="2" class="w-full mt-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
               </div>
 
-              <div class="flex justify-end pt-2">
+              <div data-org-admin class="flex justify-end pt-2">
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
                   <i class="fa-solid fa-floppy-disk"></i> Save Control Preferences
                 </button>
               </div>
-            </form>
+            </fieldset><p id="swift-org-status" class="mt-3 text-xs text-slate-400" role="status"></p></form>
           </div>
 
           <!-- Right: System & DB Diagnostics (1 Col) -->
-          <div class="space-y-6">
+          <div data-org-local-only class="space-y-6">
             <div class="glass-card rounded-3xl p-6 shadow-2xl space-y-4">
               <h4 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
                 <i class="fa-solid fa-server text-emerald-400"></i> System & Data Diagnostics
@@ -3177,6 +3188,7 @@ const agentsView = document.getElementById('view-agents');
     }
 
     async function loadSettings() {
+      if(window.swiftStaffMode)return window.loadSwiftOrgSettings?.();
       try {
         const res = await fetch('/api/settings');
         const data = await res.json();
@@ -3206,6 +3218,7 @@ const agentsView = document.getElementById('view-agents');
 
     async function saveSettings(e) {
       e.preventDefault();
+      if(window.swiftStaffMode)return window.saveSwiftOrgSettings?.();
       const payload = {
         company_name: document.getElementById('setCompanyName').value,
         company_phone: document.getElementById('setCompanyPhone').value,
@@ -8428,6 +8441,16 @@ window.sendGuideWhatsAppNow = function() {
     }
   }
 
+  function showSavedStaffName(profile,username){
+    if(!window.swiftStaffMode||!username||getActiveAccountUsername()!==username)return;
+    const name=[profile?.first_name,profile?.last_name].map(part=>String(part||'').trim()).filter(Boolean).join(' ').slice(0,120);
+    if(!name)return;
+    window.swiftStaffName=name;
+    for(const id of ['headerUserName','heroUserName']){
+      const node=document.getElementById(id);
+      if(node)node.textContent=name;
+    }
+  }
   window.loadUserAccountSettings = async function({avatarOnly=false}={}) {
     const username = getActiveAccountUsername();
     if(!username)return;
@@ -8452,10 +8475,12 @@ window.sendGuideWhatsAppNow = function() {
     } catch (_) {}
 
     const localPhoto=Object.hasOwn(profile,'avatar_url');
+    const localName=Object.hasOwn(profile,'first_name');
+    showSavedStaffName(profile,username);
     if(avatarOnly){
       pendingAvatarDataUrl=profile.avatar_url||'';
       applyAvatarToUI(pendingAvatarDataUrl,username);
-      if(localPhoto)return;
+      if(localPhoto&&localName)return;
     }
     const usernamePattern=window.swiftStaffMode?username.replace(/_/g,'\\_'):username;
     const sb = getSupabaseClientSafe();
@@ -8463,14 +8488,14 @@ window.sendGuideWhatsAppNow = function() {
       try {
         const { data } = await sb
           .from('app_users')
-          .select(avatarOnly?'avatar_url':'username, first_name, last_name, email, phone, avatar_url')
+          .select(avatarOnly?'first_name, last_name, avatar_url':'username, first_name, last_name, email, phone, avatar_url')
           .ilike('username', usernamePattern)
           .maybeSingle();
 
         if (data) {
           profile = {
-            first_name: data.first_name || profile.first_name || username,
-            last_name: data.last_name || profile.last_name || '',
+            first_name: window.swiftStaffMode&&localName ? profile.first_name : (data.first_name || profile.first_name || username),
+            last_name: window.swiftStaffMode&&localName ? profile.last_name : (data.last_name || profile.last_name || ''),
             email: data.email || profile.email || '',
             phone: data.phone || profile.phone || '',
             avatar_url: window.swiftStaffMode&&localPhoto ? profile.avatar_url : (data.avatar_url || profile.avatar_url || ''),
@@ -8481,6 +8506,7 @@ window.sendGuideWhatsAppNow = function() {
     }
 
     if(!isCurrent())return;
+    showSavedStaffName(profile,username);
     if(avatarOnly){
       pendingAvatarDataUrl=profile.avatar_url||'';
       applyAvatarToUI(pendingAvatarDataUrl,username);
@@ -8630,8 +8656,8 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
     const email = document.getElementById('uEmail')?.value?.trim() || '';
     const phone = document.getElementById('uPhone')?.value?.trim() || '';
 
-    if (!firstName || !email || !phone) {
-      alert('First Name, Email සහ Contact Number අනිවාර්ය වේ.');
+    if (!firstName) {
+      alert('Enter your first name.');
       return;
     }
 
@@ -8641,15 +8667,25 @@ WhatsApp හරහා +${normPhone} අංකයට code එක යවන්න�
       email: email,
       phone: phone,
       avatar_url: pendingAvatarDataUrl || '',
-      phone_verified: isPhoneVerifiedFlag
+      phone_verified: Boolean(phone&&isPhoneVerifiedFlag)
     };
 
     try {
       const allProfiles = JSON.parse(localStorage.getItem('crp_user_profiles') || '{}');
       allProfiles[username.toLowerCase()] = profileObj;
       localStorage.setItem('crp_user_profiles', JSON.stringify(allProfiles));
-    } catch (_) {}
+    } catch (_) {
+      if(window.swiftStaffMode){alert('The profile could not be saved in this browser.');return;}
+    }
 
+    if(window.swiftStaffMode){
+      profileLoad++;
+      showSavedStaffName(profileObj,username);
+      applyAvatarToUI(pendingAvatarDataUrl,firstName);
+      updatePhoneBadgeUI(profileObj.phone_verified);
+      if(typeof showToast==='function')showToast('Account profile saved on this browser.');
+      return;
+    }
     const sb = getSupabaseClientSafe();
     if (sb) {
       try {
@@ -24219,22 +24255,107 @@ if(window.swiftStaffMode){
   }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   const swiftEndpoint='https://xyhlqyrcliwqdpddfzlo.supabase.co'+'/functions/v1/swift-roster-session';
   let swiftRequestQueue=Promise.resolve();
-  function handleSwiftBridge(frame,event){
-    if(event.data?.type!=='swift-staff-bridge'||!Number.isSafeInteger(event.data.id))return false;
-    const {id,op,body}=event.data;
-    if(!['status','activate','rpc','staff-admin','staff-members','logout'].includes(op))return true;
-    swiftRequestQueue=swiftRequestQueue.then(async()=>{
-      let result;
+  function callSwiftSession(op,body={}){
+    const request=swiftRequestQueue.then(async()=>{
       try{
         const r=await fetch(swiftEndpoint+'/'+op,{method:'POST',credentials:'include',cache:'no-store',
           headers:{'Content-Type':'application/json','X-Swift-Roster':'session-v3'},
           body:JSON.stringify(body||{}),signal:AbortSignal.timeout(10000)});
-        result={status:r.status,body:await r.json().catch(()=>({}))};
-      }catch{result={status:503,body:{}};}
+        return {status:r.status,body:await r.json().catch(()=>({}))};
+      }catch{return {status:503,body:{}};}
+    });
+    swiftRequestQueue=request.then(()=>{},()=>{});
+    return request;
+  }
+  function handleSwiftBridge(frame,event){
+    if(event.data?.type!=='swift-staff-bridge'||!Number.isSafeInteger(event.data.id))return false;
+    const {id,op,body}=event.data;
+    if(!['status','activate','rpc','staff-admin','staff-members','logout'].includes(op))return true;
+    callSwiftSession(op,body).then(result=>{
       if(frame.isConnected)frame.contentWindow?.postMessage({type:'swift-staff-bridge-response',id,result},'*');
-    }).catch(()=>{});
+    });
     return true;
   }
+  const orgFields={
+    company_name:'setCompanyName',company_phone:'setCompanyPhone',
+    company_email:'setCompanyEmail',company_address:'setCompanyAddress',
+    currency:'setCurrency',tax_rate:'setTaxRate',driver_allowance:'setDriverAllowance',receipt_footer:'setReceiptFooter'
+  };
+  const orgPublicKeys=['company_name','company_phone','company_email','company_address'];
+  const orgPanel=document.getElementById('settings-admin-control-section');
+  const orgFieldset=document.querySelector('[data-org-fields]');
+  const orgStatus=document.getElementById('swift-org-status');
+  const orgBadge=document.getElementById('swift-org-mode');
+  let orgOwner='', orgRevision=null, orgCanEdit=false, orgEpoch=0, orgSaving=false, orgReady=false;
+  function orgValue(key){return document.getElementById(orgFields[key]);}
+  function resetOrg(owner=''){
+    orgOwner=owner;orgEpoch++;orgRevision=null;orgCanEdit=false;orgSaving=false;orgReady=false;
+    orgFieldset.disabled=true;
+    orgPanel.querySelectorAll('[data-org-admin]').forEach(el=>el.hidden=true);
+    orgPanel.querySelectorAll('input,textarea').forEach(el=>{el.readOnly=true;el.value='';});
+    orgValue('currency').value='LKR';
+    orgStatus.textContent='';orgBadge.textContent='Organization details';
+    systemSettings={};
+  }
+  function showOrg(result){
+    orgReady=true;
+    orgCanEdit=result?.can_edit===true && Number.isSafeInteger(result.revision);
+    orgRevision=orgCanEdit?result.revision:null;
+    const shared={};
+    for(const key of orgPublicKeys)shared[key]=result.organization?.[key]??'';
+    if(orgCanEdit)for(const key of Object.keys(orgFields).filter(k=>!orgPublicKeys.includes(k)))shared[key]=result.billing?.[key]??'';
+    systemSettings={...shared};
+    for(const key of Object.keys(orgFields)){
+      const field=orgValue(key);
+      field.value=shared[key]??(key==='currency'?'LKR':'');
+      if(field.tagName!=='SELECT')field.readOnly=!orgCanEdit;
+    }
+    orgFieldset.disabled=false;
+    orgValue('currency').disabled=!orgCanEdit;
+    orgPanel.querySelectorAll('[data-org-admin]').forEach(el=>el.hidden=!orgCanEdit);
+    orgBadge.textContent=orgCanEdit?'Admin can edit':'View only';
+    orgStatus.textContent=orgCanEdit
+      ?'The four organization fields are visible to approved staff. Billing stays admin-only.'
+      :Object.values(shared).some(Boolean)?'Set by your Swift Drive administrator.':'Your administrator has not entered organization details yet.';
+  }
+  window.loadSwiftOrgSettings=async()=>{
+    const user=window.swiftStaffLoginUsername;
+    if(!user||orgSaving)return;
+    if(orgOwner!==user)resetOrg(user);
+    const ticket=++orgEpoch;
+    orgStatus.textContent='Loading organization settings…';
+    const result=await callSwiftSession('org-preferences',{changes:null});
+    if(ticket!==orgEpoch||user!==window.swiftStaffLoginUsername)return;
+    if(result.status===200&&result.body?.data?.organization){showOrg(result.body.data);return;}
+    if(!orgReady)resetOrg(user);
+    orgStatus.textContent=result.status===401?'Sign in again to load shared organization settings.':'Could not load shared organization settings.';
+  };
+  window.saveSwiftOrgSettings=async()=>{
+    const user=window.swiftStaffLoginUsername;
+    if(!user||user!==orgOwner||!orgCanEdit||!orgReady||orgSaving)return;
+    const ticket=++orgEpoch;
+    const changes={revision:orgRevision};
+    for(const key of Object.keys(orgFields)){
+      changes[key]=orgValue(key).value.trim();
+      if((key==='tax_rate'||key==='driver_allowance')&&!changes[key])changes[key]='0';
+    }
+    orgSaving=true;orgFieldset.disabled=true;orgStatus.textContent='Saving control preferences…';
+    try{
+      const result=await callSwiftSession('org-preferences',{changes});
+      if(ticket!==orgEpoch||user!==window.swiftStaffLoginUsername)return;
+      if(result.status===200&&result.body?.data?.organization){
+        showOrg(result.body.data);
+        orgStatus.textContent='Saved. Approved staff can see the updated organization details.';
+      }else{
+        orgStatus.textContent=result.status===409?'Another admin changed these settings. Reopen Settings before saving again.'
+          :result.status===400?'Check the organization and billing fields.'
+          :result.status===401?'Sign in again before saving.'
+          :'Could not save control preferences.';
+      }
+    }finally{
+      if(ticket===orgEpoch){orgSaving=false;orgFieldset.disabled=false;}
+    }
+  };
   const labels=['headerUserName','heroUserName','settingsSessionUser'];
   function syncStaffBadge(role){
     for(const id of ['headerUserRole','settingsSessionRole','statusBarRoleText']){
@@ -24264,19 +24385,22 @@ if(window.swiftStaffMode){
       const username=String(event.data.username||'');
       if(!/^[a-z0-9][a-z0-9._-]{0,47}$/.test(username))return;
       window.swiftStaffLoginUsername=username;
+      resetOrg(username);
       window.swiftStaffName=String(event.data.name||'Staff').slice(0,64);
       for(const id of labels){const el=document.getElementById(id);if(el)el.textContent=window.swiftStaffName;}
       window.swiftStaffMemberRole=event.data.role==='editor'?'Editor':'Viewer';
       syncStaffBadge(window.swiftStaffMemberRole);
+      window.loadUserAccountSettings?.({avatarOnly:true});
       const activeTab=event.data.restored===true?storedTab():'dashboard';
       window.switchTab(activeTab);
       storeTab(activeTab);
       document.documentElement.classList.remove('swift-staff-lock');
-      window.loadUserAccountSettings?.({avatarOnly:true});
+
     }else if(event.data.state==='out'){
       clearTab();
       window.swiftStaffName='';
       window.swiftStaffLoginUsername='';
+      resetOrg();
       window.swiftStaffMemberRole='';
       applyStaffApprovals(false,0);
       window.clearSwiftStaffAvatar?.();
